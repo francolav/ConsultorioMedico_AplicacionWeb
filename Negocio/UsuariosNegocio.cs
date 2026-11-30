@@ -11,13 +11,15 @@ namespace Negocio
 {
     public class UsuariosNegocio
     {
+        public const string PasswordTemporalInicial = "1234";
+
         public List<Usuario> listar()
         {
             List<Usuario> lista = new List<Usuario>();
             AccesoDatos datos = new AccesoDatos();
             try
             {
-                datos.setearConsulta("select IdUsuario, Username, PasswordHash, requiereCambioPassword, Activo, FechaCreacion, Eliminado from usuario where Eliminado = 0");
+                datos.setearConsulta("select IdUsuario, Username, PasswordHash, RequiereCambioClave, Activo, FechaCreacion, Eliminado from usuario where Eliminado = 0");
                 datos.ejecutarConsulta();
                 while (datos.Lector.Read())
                 {
@@ -25,7 +27,7 @@ namespace Negocio
                     aux.IdUsuario = (int)datos.Lector["IdUsuario"];
                     aux.Username = (string)datos.Lector["Username"];
                     aux.PasswordHash = datos.Lector["PasswordHash"] != DBNull.Value ? (string)datos.Lector["PasswordHash"] : "";
-                    aux.requiereCambioPassword = (bool)datos.Lector["requiereCambioPassword"];
+                    aux.requiereCambioPassword = (bool)datos.Lector["RequiereCambioClave"];
                     aux.Activo = (bool)datos.Lector["Activo"];
                     aux.FechaCreacion = (DateTime)datos.Lector["FechaCreacion"];
                     aux.Eliminado = (bool)datos.Lector["Eliminado"];
@@ -50,7 +52,7 @@ namespace Negocio
             {
                 datos.setearConsulta(@"
                     select u.IdUsuario, u.Username, u.PasswordHash, u.IdRol,
-                           u.requiereCambioPassword, u.Activo, u.FechaCreacion,
+                           u.RequiereCambioClave, u.Activo, u.FechaCreacion,
                            r.Nombre as NombreRol
                     from usuario u
                     inner join Rol r on r.IdRol = u.IdRol
@@ -64,9 +66,10 @@ namespace Negocio
                     aux.IdUsuario = (int)datos.Lector["IdUsuario"];
                     aux.Username = (string)datos.Lector["Username"];
                     aux.PasswordHash = datos.Lector["PasswordHash"] != DBNull.Value ? (string)datos.Lector["PasswordHash"] : "";
-                    aux.requiereCambioPassword = (bool)datos.Lector["requiereCambioPassword"];
+                    aux.requiereCambioPassword = (bool)datos.Lector["RequiereCambioClave"];
                     aux.Activo = (bool)datos.Lector["Activo"];
                     aux.FechaCreacion = (DateTime)datos.Lector["FechaCreacion"];
+                    aux.Rol = new Rol { Id = (int)datos.Lector["IdRol"], Nombre = (string)datos.Lector["NombreRol"] };
                     return aux;
                 }
 
@@ -82,14 +85,90 @@ namespace Negocio
             }
         }
 
+        public Usuario autenticar(string username, string password)
+        {
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
+                return null;
+
+            Usuario usuario = buscarPorUsername(username.Trim());
+            return usuario != null && usuario.Activo && verificarPassword(password, usuario.PasswordHash) ? usuario : null;
+        }
+
+        public bool completarPrimerAcceso(string username, string claveTemporal, string nuevaPassword)
+        {
+            if (string.IsNullOrWhiteSpace(username) || claveTemporal != PasswordTemporalInicial || string.IsNullOrEmpty(nuevaPassword))
+                return false;
+
+            Usuario usuario = buscarPorUsername(username.Trim());
+            if (usuario == null || !usuario.Activo || !usuario.requiereCambioPassword)
+                return false;
+
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta("UPDATE Usuario SET PasswordHash = @NuevoHash, RequiereCambioClave = 0 WHERE IdUsuario = @IdUsuario AND PasswordHash = @PasswordTemporal AND Activo = 1 AND Eliminado = 0 AND RequiereCambioClave = 1; SELECT @@ROWCOUNT;");
+                datos.setearParametro("@NuevoHash", hashearPassword(nuevaPassword));
+                datos.setearParametro("@IdUsuario", usuario.IdUsuario);
+                datos.setearParametro("@PasswordTemporal", usuario.PasswordHash);
+                object filas = datos.ejecutarScalar();
+                return filas != null && Convert.ToInt32(filas) == 1;
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
+        public void restablecerPassword(int idUsuario)
+        {
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta("UPDATE Usuario SET PasswordHash = @PasswordHash, RequiereCambioClave = 1 WHERE IdUsuario = @IdUsuario AND Activo = 1 AND Eliminado = 0; SELECT @@ROWCOUNT;");
+                datos.setearParametro("@PasswordHash", hashearPassword(PasswordTemporalInicial));
+                datos.setearParametro("@IdUsuario", idUsuario);
+                object filas = datos.ejecutarScalar();
+                if (filas == null || Convert.ToInt32(filas) != 1)
+                    throw new InvalidOperationException("No se pudo restablecer la contraseña de esa cuenta activa.");
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
+        private bool verificarPassword(string password, string passwordHash)
+        {
+            if (string.IsNullOrEmpty(passwordHash))
+                return false;
+            byte[] hashGuardado;
+            try { hashGuardado = Convert.FromBase64String(passwordHash); }
+            catch (FormatException) { return false; }
+            if (hashGuardado.Length != 48)
+                return false;
+
+            byte[] salt = new byte[16];
+            byte[] hashEsperado = new byte[32];
+            Buffer.BlockCopy(hashGuardado, 0, salt, 0, salt.Length);
+            Buffer.BlockCopy(hashGuardado, salt.Length, hashEsperado, 0, hashEsperado.Length);
+            using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, 10000, HashAlgorithmName.SHA256))
+            {
+                byte[] calculado = pbkdf2.GetBytes(hashEsperado.Length);
+                int diferencia = 0;
+                for (int i = 0; i < calculado.Length; i++) diferencia |= calculado[i] ^ hashEsperado[i];
+                return diferencia == 0;
+            }
+        }
+
         public void agregar(Usuario nuevoUsuario)
         {
             AccesoDatos datos = new AccesoDatos();
             try
             {
-                datos.setearConsulta("insert into usuario (Username, PasswordHash, IdRol, requiereCambioPassword, Activo, FechaCreacion) values (@Username, @PasswordHash, @IdRol, @requiereCambioPassword, @Activo, @FechaCreacion)");
+                datos.setearConsulta("insert into usuario (Username, PasswordHash, IdRol, RequiereCambioClave, Activo, FechaCreacion, Eliminado) values (@Username, @PasswordHash, @IdRol, @requiereCambioPassword, @Activo, @FechaCreacion, 0)");
                 datos.setearParametro("@Username", nuevoUsuario.Username);
-                datos.setearParametro("@PasswordHash", nuevoUsuario.PasswordHash);
+                datos.setearParametro("@PasswordHash", nuevoUsuario.requiereCambioPassword ? hashearPassword(PasswordTemporalInicial) : nuevoUsuario.PasswordHash);
+                datos.setearParametro("@IdRol", nuevoUsuario.Rol.Id);
                 datos.setearParametro("@requiereCambioPassword", nuevoUsuario.requiereCambioPassword);
                 datos.setearParametro("@Activo", nuevoUsuario.Activo);
                 datos.setearParametro("@FechaCreacion", nuevoUsuario.FechaCreacion);
@@ -110,9 +189,10 @@ namespace Negocio
             AccesoDatos datos = new AccesoDatos();
             try
             {
-                datos.setearConsulta("update usuario set Username = @Username, PasswordHash = @PasswordHash, IdRol = @IdRol, requiereCambioPassword = @requiereCambioPassword, Activo = @Activo, FechaCreacion = @FechaCreacion where IdUsuario = @Id");
+                datos.setearConsulta("update usuario set Username = @Username, PasswordHash = @PasswordHash, IdRol = @IdRol, RequiereCambioClave = @requiereCambioPassword, Activo = @Activo, FechaCreacion = @FechaCreacion where IdUsuario = @Id");
                 datos.setearParametro("@Username", usuario.Username);
-                datos.setearParametro("@PasswordHash", usuario.PasswordHash);
+                datos.setearParametro("@PasswordHash", usuario.requiereCambioPassword ? hashearPassword(PasswordTemporalInicial) : usuario.PasswordHash);
+                datos.setearParametro("@IdRol", usuario.Rol.Id);
                 datos.setearParametro("@requiereCambioPassword", usuario.requiereCambioPassword);
                 datos.setearParametro("@Activo", usuario.Activo);
                 datos.setearParametro("@FechaCreacion", usuario.FechaCreacion);
@@ -162,14 +242,14 @@ namespace Negocio
             if (buscarPorUsername(username.Trim()) != null)
                 throw new InvalidOperationException("Ese nombre de usuario ya está en uso.");
 
-            string hashTemporal = hashearPassword(claveTemporal);
+            string hashTemporal = hashearPassword(PasswordTemporalInicial);
             int nuevoIdUsuario = 0;
 
             AccesoDatos datos = new AccesoDatos();
             try
             {
                 datos.setearConsulta(@"
-                    insert into Usuario (Username, PasswordHash, IdRol, requiereCambioPassword, Activo, Eliminado)
+                    insert into Usuario (Username, PasswordHash, IdRol, RequiereCambioClave, Activo, Eliminado)
                     values (@Username, @PasswordHash, @IdRol, 1, 1, 0);
                     select cast(scope_identity() as int);");
                 datos.setearParametro("@Username", username.Trim());

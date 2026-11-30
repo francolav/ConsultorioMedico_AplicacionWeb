@@ -59,60 +59,91 @@ namespace Negocio
             }
         }
 
-        public void agregar(Medico nuevo)
+        public int obtenerIdPorUsuario(int idUsuario)
         {
+            AccesoDatos consulta = new AccesoDatos();
             try
             {
-                datos.setearConsulta("insert into Medicos (Nombre, Apellido, Matricula, Dni, Telefono, TelefonoAlternativo, Email) values (@Nombre, @Apellido, @Matricula, @Dni, @Telefono, @TelefonoAlternativo, @Email)");
-                datos.setearParametro("@Nombre", nuevo.Nombre);
-                datos.setearParametro("@Apellido", nuevo.Apellido);
-                datos.setearParametro("@Matricula", nuevo.Matricula);
-                datos.setearParametro("@Dni", nuevo.Dni);
-                datos.setearParametro("@Telefono", nuevo.Telefono);
-                datos.setearParametro("@TelefonoAlternativo", nuevo.TelefonoAlternativo);
-                datos.setearParametro("@Email", nuevo.Email);
-                datos.ejecutarAccion();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
+                consulta.setearConsulta("select IdMedico from Medico where IdUsuario = @IdUsuario and Eliminado = 0");
+                consulta.setearParametro("@IdUsuario", idUsuario);
+                consulta.ejecutarConsulta();
+                return consulta.Lector.Read() ? (int)consulta.Lector["IdMedico"] : 0;
             }
             finally
             {
-                datos.cerrarConexion();
+                consulta.cerrarConexion();
+            }
+        }
+
+        public void agregar(Medico nuevo)
+        {
+            AccesoDatos datosAlta = new AccesoDatos();
+            try
+            {
+                StringBuilder consulta = new StringBuilder("BEGIN TRY BEGIN TRANSACTION; INSERT INTO Medico (Nombre, Apellido, Matricula, Dni, Telefono, TelefonoAlternativo, Email) VALUES (@Nombre, @Apellido, @Matricula, @Dni, @Telefono, @TelefonoAlternativo, @Email); DECLARE @IdMedico INT = CAST(SCOPE_IDENTITY() AS INT);");
+                datosAlta.setearParametro("@Nombre", nuevo.Nombre);
+                datosAlta.setearParametro("@Apellido", nuevo.Apellido);
+                datosAlta.setearParametro("@Matricula", nuevo.Matricula);
+                datosAlta.setearParametro("@Dni", nuevo.Dni);
+                datosAlta.setearParametro("@Telefono", nuevo.Telefono);
+                datosAlta.setearParametro("@TelefonoAlternativo", nuevo.TelefonoAlternativo);
+                datosAlta.setearParametro("@Email", nuevo.Email);
+                agregarEspecialidades(consulta, datosAlta, nuevo.IdEspecialidades, "@IdMedico");
+                consulta.Append(" COMMIT TRANSACTION; END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;");
+                datosAlta.setearConsulta(consulta.ToString());
+                datosAlta.ejecutarAccion();
+            }
+            finally
+            {
+                datosAlta.cerrarConexion();
             }
         }
 
         public void modificar(Medico medico)
         {
+            AccesoDatos datosEdicion = new AccesoDatos();
             try
             {
-                datos.setearConsulta("update Medicos set Nombre = @Nombre, Apellido = @Apellido, Matricula = @Matricula, Dni = @Dni, Telefono = @Telefono, TelefonoAlternativo = @TelefonoAlternativo, Email = @Email where IdMedico = @Id");
-                datos.setearParametro("@Nombre", medico.Nombre);
-                datos.setearParametro("@Apellido", medico.Apellido);
-                datos.setearParametro("@Matricula", medico.Matricula);
-                datos.setearParametro("@Dni", medico.Dni);
-                datos.setearParametro("@Telefono", medico.Telefono);
-                datos.setearParametro("@TelefonoAlternativo", medico.TelefonoAlternativo);
-                datos.setearParametro("@Email", medico.Email);
-                datos.setearParametro("@Id", medico.id);
-                datos.ejecutarAccion();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
+                StringBuilder consulta = new StringBuilder("BEGIN TRY BEGIN TRANSACTION; UPDATE Medico SET Nombre = @Nombre, Apellido = @Apellido, Matricula = @Matricula, Dni = @Dni, Telefono = @Telefono, TelefonoAlternativo = @TelefonoAlternativo, Email = @Email WHERE IdMedico = @Id; DELETE FROM Especialidades WHERE IdMedico = @Id;");
+                datosEdicion.setearParametro("@Nombre", medico.Nombre);
+                datosEdicion.setearParametro("@Apellido", medico.Apellido);
+                datosEdicion.setearParametro("@Matricula", medico.Matricula);
+                datosEdicion.setearParametro("@Dni", medico.Dni);
+                datosEdicion.setearParametro("@Telefono", medico.Telefono);
+                datosEdicion.setearParametro("@TelefonoAlternativo", medico.TelefonoAlternativo);
+                datosEdicion.setearParametro("@Email", medico.Email);
+                datosEdicion.setearParametro("@Id", medico.id);
+                agregarEspecialidades(consulta, datosEdicion, medico.IdEspecialidades, "@Id");
+                consulta.Append(" COMMIT TRANSACTION; END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;");
+                datosEdicion.setearConsulta(consulta.ToString());
+                datosEdicion.ejecutarAccion();
             }
             finally
             {
-                datos.cerrarConexion();
+                datosEdicion.cerrarConexion();
             }
+        }
+
+        private void agregarEspecialidades(StringBuilder consulta, AccesoDatos accesoDatos, List<int> idsEspecialidad, string idMedico)
+        {
+            if (idsEspecialidad == null || idsEspecialidad.Count == 0) return;
+
+            consulta.Append(" INSERT INTO Especialidades (IdMedico, IdEspecialidad) VALUES ");
+            for (int i = 0; i < idsEspecialidad.Count; i++)
+            {
+                if (i > 0) consulta.Append(", ");
+                string parametro = "@IdEspecialidad" + i;
+                consulta.Append("(").Append(idMedico).Append(", ").Append(parametro).Append(")");
+                accesoDatos.setearParametro(parametro, idsEspecialidad[i]);
+            }
+            consulta.Append(";");
         }
 
         public void eliminar(int id)
         {
             try
             {
-                datos.setearConsulta("update Medicos set Eliminado = 1 where IdMedico = @Id");
+                datos.setearConsulta("update Medico set Eliminado = 1 where IdMedico = @Id");
                 datos.setearParametro("@Id", id);
                 datos.ejecutarAccion();
             }

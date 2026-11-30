@@ -35,6 +35,21 @@ namespace Web_ConsultorioMedico
 
                     BtnEliminar.Enabled = false;
 
+                    int idMedico;
+                    if (int.TryParse(Request.QueryString["id"], out idMedico))
+                    {
+                        Medico medico = mediconegocio.listar().Find(m => m.id == idMedico);
+                        if (medico == null) throw new InvalidOperationException("No se encontró el médico solicitado.");
+                        cargarCampos(medico);
+                        Session["MedicoEncontrado"] = medico;
+                        BtnGuardar.Text = "Modificar";
+                        BtnEliminar.Enabled = true;
+                        if (medico.IdEspecialidades.Count > 0)
+                        {
+                            ListItem especialidad = DdlEspecialidad.Items.FindByValue(medico.IdEspecialidades[0].ToString());
+                            if (especialidad != null) DdlEspecialidad.SelectedValue = especialidad.Value;
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -44,13 +59,34 @@ namespace Web_ConsultorioMedico
 
         }
 
+        private void cargarCampos(Medico medico)
+        {
+            TxDniMedico.Text = medico.Dni;
+            TxNombre.Text = medico.Nombre;
+            TxApellido.Text = medico.Apellido;
+            TxTelefono.Text = medico.Telefono;
+            TxTelefonoAlternativo.Text = medico.TelefonoAlternativo;
+            TxEmail.Text = medico.Email;
+            TxMatricula.Text = medico.Matricula;
+        }
+
         protected void BtnGuardar_Click(object sender, EventArgs e)
         {
             medicoEncontrado = (Medico)Session["MedicoEncontrado"];
             if (medicoEncontrado != null)
             {
+                medicoEncontrado.Nombre = TxNombre.Text;
+                medicoEncontrado.Apellido = TxApellido.Text;
+                medicoEncontrado.Dni = TxDniMedico.Text;
+                medicoEncontrado.Telefono = TxTelefono.Text;
+                medicoEncontrado.TelefonoAlternativo = TxTelefonoAlternativo.Text;
+                medicoEncontrado.Email = TxEmail.Text;
+                medicoEncontrado.Matricula = TxMatricula.Text;
+                medicoEncontrado.IdEspecialidades = new List<int>();
+                if (!string.IsNullOrEmpty(DdlEspecialidad.SelectedValue))
+                    medicoEncontrado.IdEspecialidades.Add(int.Parse(DdlEspecialidad.SelectedValue));
                 mediconegocio.modificar(medicoEncontrado);
-                Response.Write("<script>alert('Médico modificado correctamente');</script>");
+                Response.Redirect("GestionMedicos.aspx", true);
             }
             else
             {
@@ -62,9 +98,10 @@ namespace Web_ConsultorioMedico
                 nuevoMedico.TelefonoAlternativo = TxTelefonoAlternativo.Text;
                 nuevoMedico.Email = TxEmail.Text;
                 nuevoMedico.Matricula = TxMatricula.Text;
-                //nuevoMedico.IdEspecialidades = int.Parse(DdlEspecialidad.SelectedValue);
+                if (!string.IsNullOrEmpty(DdlEspecialidad.SelectedValue))
+                    nuevoMedico.IdEspecialidades.Add(int.Parse(DdlEspecialidad.SelectedValue));
                 mediconegocio.agregar(nuevoMedico);
-                Response.Write("<script>alert('Médico agregado correctamente');</script>");
+                Response.Redirect("GestionMedicos.aspx", true);
             }
         }
 

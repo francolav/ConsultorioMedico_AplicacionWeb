@@ -11,8 +11,6 @@
 </head>
 <body>
     <form id="form1" runat="server">
-        <asp:HiddenField ID="hfRolSeleccionado" runat="server" Value="Administracion" />
-
         <div class="login-layout">
             <!-- Columna izquierda: Formulario -->
             <section class="login-panel">
@@ -31,21 +29,11 @@
                         </div>
                     </div>
 
-                    <!-- Encabezado de bienvenida -->
                     <div class="login-heading">
                         <h1>Bienvenido, por favor identifíquese</h1>
-                        <p>Seleccione su categoría</p>
+                        <p>Ingresá con tu usuario y contraseña.</p>
                     </div>
-
-                    <!-- Selector de categoría (Administración / Médico) -->
-                    <div class="role-selector" role="group" aria-label="Categoría de usuario">
-                        <button type="button" class="role-btn active" data-role="Administracion">
-                            Administración
-                        </button>
-                        <button type="button" class="role-btn" data-role="Medico">
-                            Médico
-                        </button>
-                    </div>
+                    <asp:Label ID="lblLoginMensaje" runat="server" CssClass="login-error" Visible="false" role="alert"></asp:Label>
 
                     <!-- Campo Usuario -->
                     <div class="input-group">
@@ -69,19 +57,19 @@
                         <asp:TextBox ID="txtPassword" runat="server" CssClass="input-control" TextMode="Password" placeholder="Contraseña"></asp:TextBox>
                     </div>
 
-                    <!-- Toggle "Recuérdame" -->
-                    <div class="remember-row">
-                        <label class="switch-label">
-                            <asp:CheckBox ID="chkRecordarme" runat="server" CssClass="sr-only-checkbox" />
-                            <span class="switch-track">
-                                <span class="switch-thumb"></span>
-                            </span>
-                            <span class="remember-text">Recordamé</span>
-                        </label>
-                    </div>
-
-                    <!-- Botón principal Login -->
-                    <asp:Button ID="btnLogin" runat="server" Text="Login" CssClass="btn-login" />
+                    <asp:Button ID="btnLogin" runat="server" Text="Iniciar sesión" CssClass="btn-login" OnClick="btnLogin_Click" />
+                    <p class="login-links"><a href="#" onclick="mostrarPanel('primerAcceso'); return false;">¿Inicias sesión por primera vez?</a></p>
+                    <p class="login-links"><a href="#" onclick="mostrarPanel('recuperacion'); return false;">¿Olvidaste tu clave?</a></p>
+                    <asp:Label ID="lblRecuperacion" runat="server" CssClass="login-message" Style="display:none" Text="Solicitá a Administración que restablezca tu contraseña. La clave temporal será 1234." />
+                    <asp:Panel ID="pnlPrimerAcceso" runat="server" Style="display:none" CssClass="first-access-panel">
+                        <h2>Activá tu cuenta</h2>
+                        <p>Ingresá tu usuario, la clave temporal 1234 y elegí una nueva contraseña.</p>
+                        <div class="input-group"><asp:TextBox ID="txtPrimerUsuario" runat="server" CssClass="input-control" placeholder="Usuario" autocomplete="username" /></div>
+                        <div class="input-group"><asp:TextBox ID="txtClaveTemporal" runat="server" CssClass="input-control" TextMode="Password" placeholder="Clave temporal" autocomplete="current-password" /></div>
+                        <div class="input-group"><asp:TextBox ID="txtNuevaPassword" runat="server" CssClass="input-control" TextMode="Password" placeholder="Nueva contraseña" autocomplete="new-password" /></div>
+                        <div class="input-group"><asp:TextBox ID="txtConfirmarPassword" runat="server" CssClass="input-control" TextMode="Password" placeholder="Confirmar contraseña" autocomplete="new-password" /></div>
+                        <asp:Button ID="btnPrimerAcceso" runat="server" Text="Guardar nueva contraseña" CssClass="btn-login" OnClick="btnPrimerAcceso_Click" />
+                    </asp:Panel>
                 </div>
             </section>
 
@@ -93,20 +81,10 @@
     </form>
 
     <script>
-        (function () {
-            const buttons = document.querySelectorAll('.role-btn');
-            const hiddenRole = document.getElementById('<%= hfRolSeleccionado.ClientID %>');
-
-            buttons.forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    buttons.forEach(function (b) { b.classList.remove('active'); });
-                    btn.classList.add('active');
-                    if (hiddenRole) {
-                        hiddenRole.value = btn.getAttribute('data-role');
-                    }
-                });
-            });
-        })();
+        function mostrarPanel(id) {
+            var panel = document.getElementById(id === 'primerAcceso' ? '<%= pnlPrimerAcceso.ClientID %>' : '<%= lblRecuperacion.ClientID %>');
+            if (panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
     </script>
 </body>
 </html>

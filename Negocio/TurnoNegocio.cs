@@ -43,6 +43,36 @@ namespace Negocio
             { datos.cerrarConexion(); }
         }
 
+        public List<Turno> listarPorMedico(int idMedico)
+        {
+            AccesoDatos consulta = new AccesoDatos();
+            List<Turno> resultado = new List<Turno>();
+            try
+            {
+                consulta.setearConsulta("select IdTurno, IdPaciente, IdMedico, IdEspecialidad, Fecha, Hora, Estado from Turno where IdMedico = @IdMedico order by Fecha, Hora");
+                consulta.setearParametro("@IdMedico", idMedico);
+                consulta.ejecutarConsulta();
+                while (consulta.Lector.Read())
+                {
+                    resultado.Add(new Turno
+                    {
+                        Id = (int)consulta.Lector["IdTurno"],
+                        IdPaciente = (int)consulta.Lector["IdPaciente"],
+                        IdMedico = (int)consulta.Lector["IdMedico"],
+                        IdEspecialidad = (int)consulta.Lector["IdEspecialidad"],
+                        Fecha = (DateTime)consulta.Lector["Fecha"],
+                        Hora = (TimeSpan)consulta.Lector["Hora"],
+                        Estado = (int)consulta.Lector["Estado"]
+                    });
+                }
+                return resultado;
+            }
+            finally
+            {
+                consulta.cerrarConexion();
+            }
+        }
+
         public void agregar(Turno nuevo)
         {
             AccesoDatos datos = new AccesoDatos();

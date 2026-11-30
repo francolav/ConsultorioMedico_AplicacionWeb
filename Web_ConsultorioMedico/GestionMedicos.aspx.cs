@@ -30,6 +30,29 @@ namespace Web_ConsultorioMedico
             }
         }
 
+        protected void GvMedicos_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            int id;
+            if ((e.CommandName != "Editar" && e.CommandName != "Eliminar") ||
+                !int.TryParse(Convert.ToString(e.CommandArgument), out id))
+                return;
+
+            if (e.CommandName == "Editar")
+            {
+                Response.Redirect("AltaMedicos.aspx?id=" + id, true);
+                return;
+            }
+
+            medicoNegocio.eliminar(id);
+            cargarMedicos();
+        }
+
+        private void cargarMedicos()
+        {
+            GvMedicos.DataSource = medicoNegocio.listar();
+            GvMedicos.DataBind();
+        }
+
         protected void btnAgregarMedico_Click(object sender, EventArgs e)
         {
             Response.Redirect("AltaMedicos.aspx");
