@@ -1,4 +1,4 @@
-<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CambiarPassword.aspx.cs" Inherits="Interfaz_de_usuario.CambiarPassword" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CambiarPassword.aspx.cs" Inherits="Interfaz_de_usuario.CambiarPassword" %>
 
 <!DOCTYPE html>
 <html lang="es">

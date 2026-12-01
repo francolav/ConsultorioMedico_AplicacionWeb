@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Recepcion" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="Recepcion.aspx.cs" Inherits="Web_ConsultorioMedico.Recepcion" %>
+<%@ MasterType VirtualPath="~/MasterPage.Master" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -6,24 +7,19 @@
 
 
 
-    <div class="col-md-6" align="center">
-        <h1>Recepción</h1>
-    </div>
-
-
     <div class="container text-center">
         <div class="row align-items-start">
             <div class="col col-md-6">
                 <div>
-                    <h3>Medicos de turno</h3>
+                    <h3>Medicos de turno </h3>
                 </div>
 
                 <asp:GridView class="table table-striped table-bordered" ID="GvMedicosTurno" runat="server" AutoGenerateColumns="false">
                     <Columns>
                         <asp:BoundField DataField="NombreCompleto" HeaderText="Médico" />
-                        <asp:TemplateField  HeaderText="Especialidades">
+                        <asp:TemplateField HeaderText="Especialidades">
                             <ItemTemplate>
-                                <%#  Eval("IdEspecialidades") != null ? string.Join(", ", (System.Collections.Generic.List<int>)Eval("IdEspecialidades")) : "" %>
+                                <%# Eval("NombresEspecialidades") != null ? string.Join(", ", (System.Collections.Generic.List<string>)Eval("NombresEspecialidades")) : "" %>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="matricula" HeaderText="Matrícula" />
@@ -50,7 +46,7 @@
         </div>
         <div class="col" align="center">
 
-            <asp:Button ID="BtnNuevoTurno" runat="server" Text="Nuevo Turno" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnNuevoTurno_Click" />
+            <asp:Button ID="BtnNuevoTurno" runat="server" Text="Nuevo turno" CssClass="clinic-action-button" OnClick="BtnNuevoTurno_Click" />
         </div>
         <div class="col" align="center">
             <asp:Button ID="BtnConsultarTurno" runat="server" Text="Consultar Turno" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnConsultarTurnos_Click" />

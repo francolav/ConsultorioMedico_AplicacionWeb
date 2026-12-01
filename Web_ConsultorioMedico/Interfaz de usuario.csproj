@@ -69,8 +69,6 @@
   <ItemGroup>
     <Content Include="Global.asax" />
     <Content Include="Login.aspx" />
-    <Content Include="ResumenAdministración.aspx" />
-    <Content Include="Styles\ResumenAdministracion.css" />
     <Content Include="Styles\Login.css" />
     <Content Include="Styles\main.css" />
     <Content Include="Web.config" />
@@ -88,13 +86,6 @@
       <DependentUpon>Login.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="ResumenAdministración.aspx.cs">
-      <DependentUpon>ResumenAdministración.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ResumenAdministración.aspx.designer.cs">
-      <DependentUpon>ResumenAdministración.aspx</DependentUpon>
-    </Compile>
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

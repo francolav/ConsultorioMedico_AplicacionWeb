@@ -89,13 +89,11 @@
     <Content Include="Pacientes.aspx" />
     <Content Include="PacientesLista.aspx" />
     <Content Include="Recepcion.aspx" />
-    <Content Include="ResumenAdministración.aspx" />
     <Content Include="ResumenMedicos.aspx" />
     <Content Include="Styles\FormStyles.css" />
     <Content Include="Usuarios.aspx" />
     <Content Include="Styles\Login.css" />
     <Content Include="Styles\main.css" />
-    <Content Include="Styles\ResumenAdministracion.css" />
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
@@ -187,13 +185,6 @@
     <Compile Include="Recepcion.aspx.designer.cs">
       <DependentUpon>Recepcion.aspx</DependentUpon>
     </Compile>
-    <Compile Include="ResumenAdministración.aspx.cs">
-      <DependentUpon>ResumenAdministración.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ResumenAdministración.aspx.designer.cs">
-      <DependentUpon>ResumenAdministración.aspx</DependentUpon>
-    </Compile>
     <Compile Include="ResumenMedicos.aspx.cs">
       <DependentUpon>ResumenMedicos.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -209,18 +200,10 @@
       <DependentUpon>Usuarios.aspx</DependentUpon>
     </Compile>
     <Compile Include="SeguridadWeb.cs" />
-    <Compile Include="Site.Master.cs">
-      <DependentUpon>Site.Master</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Site.Master.designer.cs">
-      <DependentUpon>Site.Master</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Content Include="MasterPage.Master" />
     <None Include="packages.config" />
-    <Content Include="Site.Master" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

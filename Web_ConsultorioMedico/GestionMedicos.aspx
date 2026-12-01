@@ -5,7 +5,6 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div class="container text-center">
-        <h1 class="text-center">Gestión de Médicos</h1>
         <div class="row">
             <div class="col-md-12">
                 <asp:GridView ID="GvMedicos" runat="server" AutoGenerateColumns="False" CssClass="table table-striped table-bordered"
@@ -20,7 +19,7 @@
                         <asp:BoundField DataField="Matricula" HeaderText="Matrícula" />
                         <asp:TemplateField HeaderText="Especialidades">
                             <ItemTemplate>
-                                <%#  Eval("IdEspecialidades") != null ? string.Join(", ", (System.Collections.Generic.List<int>)Eval("IdEspecialidades")) : "" %>
+                                <%#  Eval("NombresEspecialidades") != null ? string.Join(", ", (System.Collections.Generic.List<string>)Eval("NombresEspecialidades")) : "" %>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField HeaderText="Acciones">

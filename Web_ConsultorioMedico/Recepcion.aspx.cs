@@ -17,16 +17,17 @@ namespace Web_ConsultorioMedico
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!IsPostBack)
+            {
+                ((MasterPage)Master).ConfigurarEncabezado("Agenda del día", "Resumen de la jornada y gestión de turnos");
+                PnConsultarTurno.Style["display"] = "none";
+            }
+
             MedicoNegocio negocio = new MedicoNegocio();
 
             List<Medico> listaMedicos = negocio.listar();
             GvMedicosTurno.DataSource = listaMedicos;
             GvMedicosTurno.DataBind();
-
-            
-
-            if (!IsPostBack)
-                PnConsultarTurno.Style["display"] = "none";
         }
 
         protected void BtnNuevoTurno_Click(object sender, EventArgs e)

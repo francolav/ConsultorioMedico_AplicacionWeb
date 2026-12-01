@@ -303,6 +303,40 @@
     cursor: pointer;
 }
 
+.clinic-action-button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 18px;
+    background-color: #187568;
+    color: #FFFFFF;
+    border: 1px solid #187568;
+    border-radius: 8px;
+    font: 600 0.9rem 'Inter', sans-serif;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clinic-action-button:hover {
+    background-color: #12594F;
+    border-color: #12594F;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.clinic-action-button:focus-visible {
+    outline: 3px solid rgba(24, 117, 104, 0.3);
+    outline-offset: 2px;
+}
+
+.clinic-action-button:active {
+    background-color: #0F4C44;
+    border-color: #0F4C44;
+}
 
     /* Zona donde se cargará el contenido de tus formularios */
     .content-area {

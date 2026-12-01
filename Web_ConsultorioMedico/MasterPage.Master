@@ -70,15 +70,14 @@
                 </nav>
                         <nav class="sidebar-nav">
                             <asp:Panel ID="pnlAdministracionMenu" runat="server">
-                                <%-- <asp:HyperLink runat="server" NavigateUrl="~/ResumenAdministración.aspx" CssClass="nav-link" Text="Resumen" /> --%>
-                                <asp:HyperLink runat="server" NavigateUrl="~/GestionMedicos.aspx" CssClass="nav-link" Text="Profesionales" />
-                                <asp:HyperLink runat="server" NavigateUrl="~/PacientesLista.aspx" CssClass="nav-link" Text="Pacientes" />
-                                <asp:HyperLink runat="server" NavigateUrl="~/Recepcion.aspx" CssClass="nav-link" Text="Agenda General" />
-                                <asp:HyperLink runat="server" NavigateUrl="~/Usuarios.aspx" CssClass="nav-link" Text="Usuarios" />
+                                <asp:HyperLink runat="server" NavigateUrl="~/Recepcion.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 22q-.83 0-1.41-.59T3 20V6q0-.82.59-1.41T5 4h1V2h2v2h8V2h2v2h1q.83 0 1.41.59T21 6v14q0 .82-.59 1.41T19 22H5Zm0-2h14V10H5v10ZM5 8h14V6H5v2Zm7 6q-.42 0-.71-.29T11 13t.29-.71T12 12t.71.29T13 13t-.29.71T12 14Z" /></svg><span>Resumen</span></asp:HyperLink>
+                                <asp:HyperLink runat="server" NavigateUrl="~/GestionMedicos.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.35 21 13.8 17.45l1.43-1.4 2.13 2.13 4.25-4.25L23 15.35 17.35 21ZM13.5 22q-2.7 0-4.6-1.9T7 15.5v-.57q-2.15-.35-3.58-2.01T2 9V3h3V2h2v4H5V5H4v4q0 1.65 1.18 2.82T8 13t2.83-1.18T12 9V5h-1v1H9V2h2v1h3v6q0 2.25-1.42 3.91T9 14.93v.57q0 1.88 1.31 3.19T13.5 20v2Z" /></svg><span>Profesionales</span></asp:HyperLink>
+                                <asp:HyperLink runat="server" NavigateUrl="~/PacientesLista.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 20v-2.8q0-.85.44-1.56.44-.71 1.16-1.09 1.55-.78 3.15-1.16T9 13t3.25.39 3.15 1.16q.72.38 1.16 1.09T17 17.2V20H1Zm18 0v-3q0-1.1-.61-2.11-.61-1.01-1.74-1.74 1.27.15 2.4.51 1.13.36 2.1.89.9.5 1.38 1.11T23 17v3h-4ZM6.18 10.83Q5 9.65 5 8t1.18-2.82T9 4t2.83 1.18T13 8t-1.17 2.82T9 12t-2.82-1.17Z" /></svg><span>Pacientes</span></asp:HyperLink>
+                                <asp:HyperLink runat="server" NavigateUrl="~/Usuarios.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" /></svg><span>Usuarios</span></asp:HyperLink>
                             </asp:Panel>
                             <asp:Panel ID="pnlMedicoMenu" runat="server" Visible="false">
-                                <asp:HyperLink runat="server" NavigateUrl="~/ResumenMedicos.aspx" CssClass="nav-link" Text="Resumen" />
-                                <asp:HyperLink runat="server" NavigateUrl="~/Agenda.aspx" CssClass="nav-link" Text="Agenda" />
+                                <asp:HyperLink runat="server" NavigateUrl="~/ResumenMedicos.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v5h-8zm0 7h8v11h-8zM3 13h8v8H3z" /></svg><span>Resumen</span></asp:HyperLink>
+                                <asp:HyperLink runat="server" NavigateUrl="~/Agenda.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 22q-.83 0-1.41-.59T3 20V6q0-.82.59-1.41T5 4h1V2h2v2h8V2h2v2h1q.83 0 1.41.59T21 6v14q0 .82-.59 1.41T19 22H5Zm0-2h14V10H5v10ZM5 8h14V6H5v2Zm7 6q-.42 0-.71-.29T11 13t.29-.71T12 12t.71.29T13 13t-.29.71T12 14Z" /></svg><span>Agenda</span></asp:HyperLink>
                             </asp:Panel>
                         </nav>
 

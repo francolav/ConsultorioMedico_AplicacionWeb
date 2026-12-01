@@ -1,4 +1,4 @@
-<%@ Page Title="Agenda" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="Agenda.aspx.cs" Inherits="Web_ConsultorioMedico.Agenda" %>
+﻿<%@ Page Title="Agenda" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="Agenda.aspx.cs" Inherits="Web_ConsultorioMedico.Agenda" %>
 <%@ MasterType VirtualPath="~/MasterPage.Master" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">

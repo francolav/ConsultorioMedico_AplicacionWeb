@@ -31,7 +31,7 @@ namespace Negocio
             AccesoDatos datos = new AccesoDatos();
             try
             {
-                string consulta = "SELECT m.IdMedico, m.Apellido, m.Nombre, m.Matricula, m.Dni, m.Telefono, m.TelefonoAlternativo, m.Email, m.Eliminado, es.IdEspecialidad " +
+                string consulta = "SELECT m.IdMedico, m.Apellido, m.Nombre, m.Matricula, m.Dni, m.Telefono, m.TelefonoAlternativo, m.Email, m.Eliminado, es.IdEspecialidad, es.Nombre AS NombreEspecialidad " +
                     "FROM Medico m LEFT JOIN Especialidades ee ON ee.IdMedico = m.IdMedico " +
                     "LEFT JOIN Especialidad es ON es.IdEspecialidad = ee.IdEspecialidad ";
 
@@ -67,7 +67,10 @@ namespace Negocio
                     {
                         int idEspecialidad = (int)datos.Lector["IdEspecialidad"];
                         if (!aux.IdEspecialidades.Contains(idEspecialidad))
+                        {
                             aux.IdEspecialidades.Add(idEspecialidad);
+                            aux.NombresEspecialidades.Add((string)datos.Lector["NombreEspecialidad"]);
+                        }
                     }
                 }
                 return lista;

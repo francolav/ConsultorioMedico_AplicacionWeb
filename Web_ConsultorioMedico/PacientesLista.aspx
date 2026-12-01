@@ -39,7 +39,7 @@
     </asp:GridView>
     <div class="row">
         <div class="col-12" style="margin-block-start: 20px">
-            <a href="Pacientes.aspx" class="btn-primary" style="background-color:darkblue">Agregar</a>
+            <a href="Pacientes.aspx" class="clinic-action-button">Agregar paciente</a>
         </div>
     </div>
 
