@@ -276,6 +276,14 @@ namespace Web_ConsultorioMedico
         protected global::System.Web.UI.WebControls.Button BtnGuardarTurno;
 
         /// <summary>
+        /// Control pnlPacienteNoEncontrado.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlPacienteNoEncontrado;
+
+        /// <summary>
         /// Propiedad Master.
         /// </summary>
         /// <remarks>

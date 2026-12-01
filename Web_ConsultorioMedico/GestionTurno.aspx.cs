@@ -21,8 +21,12 @@ namespace Web_ConsultorioMedico
         TurnoNegocio turnoNegocio = new TurnoNegocio();
         protected void Page_Load(object sender, EventArgs e)
         {
+            pnlPacienteNoEncontrado.Visible = false;
+
             if (!IsPostBack)
             {
+                Session["pacienteEncontrado"] = null;
+                Session["Agenda"] = null;
                 Master.ConfigurarEncabezado("Gestion de Turnos", "Alta Nuevo Turno");
 
                 listaEspecialidades = especialidadNegocio.listar();
@@ -36,8 +40,26 @@ namespace Web_ConsultorioMedico
                 DdlObraSocial.DataTextField = "Nombre";
                 DdlObraSocial.DataValueField = "Id";
                 DdlObraSocial.DataBind();
-
             }
+
+            ConfigurarEstadoFormulario(Session["pacienteEncontrado"] is Paciente);
+        }
+
+        private void ConfigurarEstadoFormulario(bool pacienteValido)
+        {
+            TxNombre.Enabled = pacienteValido;
+            TxApellido.Enabled = pacienteValido;
+            TxFechaNacimiento.Enabled = pacienteValido;
+            TxTelefono.Enabled = pacienteValido;
+            TxTelefonoAlternativo.Enabled = pacienteValido;
+            TxEmail.Enabled = pacienteValido;
+            DdlObraSocial.Enabled = pacienteValido;
+            DdlEspecialidad.Enabled = pacienteValido;
+            DdlMedico.Enabled = pacienteValido;
+            TxSeleccionarFecha.Enabled = pacienteValido;
+            BtnCargarHorarios.Enabled = pacienteValido;
+            DdlHorario.Enabled = pacienteValido;
+            BtnGuardarTurno.Enabled = pacienteValido;
         }
 
 
@@ -48,57 +70,83 @@ namespace Web_ConsultorioMedico
 
         protected void TxDniPaciente_TextChange(object sender, EventArgs e)
         {
+            string dni = TxDniPaciente.Text.Trim();
+            Session["pacienteEncontrado"] = null;
+            Session["Agenda"] = null;
+            pnlPacienteNoEncontrado.Visible = false;
+            ReiniciarDatosDeTurno();
 
-            if (TxDniPaciente.Text != "")
+            if (string.IsNullOrWhiteSpace(dni))
             {
-                try
-                {
-                    PacienteNegocio pacientenegocio = new PacienteNegocio();
-                    List<Paciente> listaPacientes = new List<Paciente>();
-                    listaPacientes = pacientenegocio.listar();
-                    string dni = TxDniPaciente.Text;
-                    Paciente pacienteEncontrado = listaPacientes.Find(p => p.Dni == dni);
-                    if (pacienteEncontrado != null)
-                    {
-                        Session["pacienteEncontrado"] = pacienteEncontrado;
-                        TxNombre.Text = pacienteEncontrado.Nombre;
-                        TxNombre.ReadOnly = true;
-                        TxApellido.Text = pacienteEncontrado.Apellido;
-                        TxApellido.ReadOnly = true;
-                        TxFechaNacimiento.Text = pacienteEncontrado.FechaNacimiento.ToString("dd/MM/yyyy");
-                        TxFechaNacimiento.ReadOnly = true;
-                        TxTelefono.Text = pacienteEncontrado.Telefono.ToString();
-                        TxTelefono.ReadOnly = true;
-                        TxTelefonoAlternativo.Text = pacienteEncontrado.TelefonoAlternativo.ToString();
-                        TxTelefonoAlternativo.ReadOnly = true;
-                        TxEmail.Text = pacienteEncontrado.Email;
-                        TxEmail.ReadOnly = true;
-                        DdlObraSocial.SelectedValue = (pacienteEncontrado.ObraSocial.Id.ToString() != "") ? pacienteEncontrado.ObraSocial.Id.ToString() : "";
-                        DdlObraSocial.Enabled = false;
-                    }
-                    else
-                    {
-                        Session["pacienteEncontrado"] = null;
-                        TxNombre.Text = "";
-                        TxApellido.Text = "";
-                        TxFechaNacimiento.Text = "";
-                        TxTelefono.Text = "";
-                        TxEmail.Text = "";
-                        TxNombre.ReadOnly = false;
-                        TxApellido.ReadOnly = false;
-                        TxFechaNacimiento.ReadOnly = false;
-                        TxTelefono.ReadOnly = false;
-                        TxEmail.ReadOnly = false;
-                        DdlObraSocial.SelectedValue = "";
-                        DdlObraSocial.Enabled = true;
-                    }
-                }
-
-                catch (Exception ex)
-                {
-                    throw ex;
-                }
+                LimpiarDatosPaciente();
+                ConfigurarEstadoFormulario(false);
+                return;
             }
+
+            PacienteNegocio pacienteNegocio = new PacienteNegocio();
+            Paciente pacienteEncontrado = pacienteNegocio.listar()
+                .FirstOrDefault(p => string.Equals((p.Dni ?? string.Empty).Trim(), dni, StringComparison.OrdinalIgnoreCase));
+
+            if (pacienteEncontrado == null)
+            {
+                LimpiarDatosPaciente();
+                ConfigurarEstadoFormulario(false);
+                pnlPacienteNoEncontrado.Visible = true;
+                return;
+            }
+
+            Session["pacienteEncontrado"] = pacienteEncontrado;
+            TxNombre.Text = pacienteEncontrado.Nombre;
+            TxApellido.Text = pacienteEncontrado.Apellido;
+            TxFechaNacimiento.Text = pacienteEncontrado.FechaNacimiento.ToString("dd/MM/yyyy");
+            TxTelefono.Text = pacienteEncontrado.Telefono;
+            TxTelefonoAlternativo.Text = pacienteEncontrado.TelefonoAlternativo;
+            TxEmail.Text = pacienteEncontrado.Email;
+
+            TxNombre.ReadOnly = true;
+            TxApellido.ReadOnly = true;
+            TxFechaNacimiento.ReadOnly = true;
+            TxTelefono.ReadOnly = true;
+            TxTelefonoAlternativo.ReadOnly = true;
+            TxEmail.ReadOnly = true;
+
+            string idObraSocial = pacienteEncontrado.ObraSocial.Id.ToString();
+            if (DdlObraSocial.Items.FindByValue(idObraSocial) != null)
+                DdlObraSocial.SelectedValue = idObraSocial;
+
+            ConfigurarEstadoFormulario(true);
+            DdlObraSocial.Enabled = false;
+        }
+
+        private void LimpiarDatosPaciente()
+        {
+            TxNombre.Text = string.Empty;
+            TxApellido.Text = string.Empty;
+            TxFechaNacimiento.Text = string.Empty;
+            TxTelefono.Text = string.Empty;
+            TxTelefonoAlternativo.Text = string.Empty;
+            TxEmail.Text = string.Empty;
+            TxNombre.ReadOnly = false;
+            TxApellido.ReadOnly = false;
+            TxFechaNacimiento.ReadOnly = false;
+            TxTelefono.ReadOnly = false;
+            TxTelefonoAlternativo.ReadOnly = false;
+            TxEmail.ReadOnly = false;
+            if (DdlObraSocial.Items.FindByValue(string.Empty) != null)
+                DdlObraSocial.SelectedValue = string.Empty;
+        }
+
+        private void ReiniciarDatosDeTurno()
+        {
+            DdlEspecialidad.ClearSelection();
+            if (DdlEspecialidad.Items.Count > 0)
+                DdlEspecialidad.SelectedIndex = 0;
+            DdlMedico.Items.Clear();
+            DdlMedico.Items.Add(new ListItem("Seleccione.....", string.Empty));
+            DdlHorario.Items.Clear();
+            DdlHorario.Items.Add(new ListItem("Seleccione una fecha primero...", string.Empty));
+            TxSeleccionarFecha.Text = string.Empty;
+            hfDiasHabilitados.Value = "[]";
         }
 
         protected void DdlEspecialidad_SelectedIndexChanged(object sender, EventArgs e)
@@ -215,9 +263,10 @@ namespace Web_ConsultorioMedico
             try
             {
                 // 1. VALIDACIONES: si falta algo, no seguimos
-                if (Session["pacienteEncontrado"] == null)
+                Paciente paciente = Session["pacienteEncontrado"] as Paciente;
+                if (paciente == null || !string.Equals(paciente.Dni, TxDniPaciente.Text.Trim(), StringComparison.OrdinalIgnoreCase))
                 {
-                    Response.Write("<script>alert('Debe Seleccionar un paciente primero....');</script>");
+                    Response.Write("<script>alert('Ingrese el DNI de un paciente registrado antes de continuar.');</script>");
                     return;
                 }
                 if (string.IsNullOrEmpty(DdlMedico.SelectedValue) || string.IsNullOrEmpty(DdlEspecialidad.SelectedValue))
@@ -233,7 +282,6 @@ namespace Web_ConsultorioMedico
                     return;
                 }
 
-                Paciente paciente = (Paciente)Session["pacienteEncontrado"];
                 DateTime fecha = DateTime.ParseExact(TxSeleccionarFecha.Text, "d/M/yyyy", System.Globalization.CultureInfo.InvariantCulture);
                 TimeSpan hora = TimeSpan.Parse(DdlHorario.SelectedValue);
 
