@@ -7,7 +7,7 @@
     <div class="container text-center">
         <div class="row">
             <div class="col-md-12">
-                <asp:GridView ID="GvMedicos" runat="server" AutoGenerateColumns="False" CssClass="table table-striped table-bordered"
+                <asp:GridView ID="GvMedicos" runat="server" AutoGenerateColumns="False" CssClass="clinic-table"
                     AllowPaging="true" PageSize="10" DataKeyNames="Id"
                     OnSelectedIndexChanged="GvMedicos_SelectedIndexChanged"
                     OnRowDeleting="GvMedicos_RowDeleting"
@@ -24,8 +24,8 @@
                         </asp:TemplateField>
                         <asp:TemplateField HeaderText="Acciones">
                             <ItemTemplate>
-                                <asp:LinkButton ID="btnEditar" runat="server" CommandName="Select" Text="Modificar" CssClass="btn btn-primary btn-sm me-1" />
-                                <asp:LinkButton ID="btnEliminar" runat="server" CommandName="Delete" Text="Eliminar" CssClass="btn btn-danger btn-sm" OnClientClick="return confirm('¿Está seguro de que desea eliminar este médico?');" />
+                                <asp:LinkButton ID="btnEditar" runat="server" CommandName="Select" Text="Modificar" CssClass="clinic-button clinic-button--primary clinic-button--small" />
+                                <asp:LinkButton ID="btnEliminar" runat="server" CommandName="Delete" Text="Eliminar" CssClass="clinic-button clinic-button--danger clinic-button--small" OnClientClick="return confirm('¿Está seguro de que desea eliminar este médico?');" />
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>
@@ -35,7 +35,7 @@
         <div class="row mt-3">
             <div class="col-md-12 text-right">
                 
-                <asp:Button ID="btnAgregarMedico" runat="server" Text="Agregar Médico" CssClass="btn btn-success" OnClick="btnAgregarMedico_Click" />
+                <asp:Button ID="btnAgregarMedico" runat="server" Text="Agregar Médico" CssClass="clinic-button clinic-button--primary" OnClick="btnAgregarMedico_Click" />
             </div>
         </div>
     </div>

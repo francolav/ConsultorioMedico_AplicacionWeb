@@ -14,7 +14,7 @@
                     <h3>Medicos de turno </h3>
                 </div>
 
-                <asp:GridView class="table table-striped table-bordered" ID="GvMedicosTurno" runat="server" AutoGenerateColumns="false">
+                <asp:GridView CssClass="clinic-table" ID="GvMedicosTurno" runat="server" AutoGenerateColumns="false">
                     <Columns>
                         <asp:BoundField DataField="NombreCompleto" HeaderText="Médico" />
                         <asp:TemplateField HeaderText="Especialidades">
@@ -32,7 +32,7 @@
                 <div align="center" style="width: 300px; height: 200px; background-color: blueviolet;">
                     <h1>FALTA GRIDVIEW</h1>
                 </div>
-                <asp:GridView ID="GvTurnosEnProceso" runat="server"></asp:GridView>
+                <asp:GridView ID="GvTurnosEnProceso" runat="server" CssClass="clinic-table"></asp:GridView>
             </div>
         </div>
 
@@ -46,10 +46,10 @@
         </div>
         <div class="col" align="center">
 
-            <asp:Button ID="BtnNuevoTurno" runat="server" Text="Nuevo turno" CssClass="clinic-action-button" OnClick="BtnNuevoTurno_Click" />
+            <asp:Button ID="BtnNuevoTurno" runat="server" Text="Nuevo turno" CssClass="clinic-button clinic-button--primary" OnClick="BtnNuevoTurno_Click" />
         </div>
         <div class="col" align="center">
-            <asp:Button ID="BtnConsultarTurno" runat="server" Text="Consultar Turno" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnConsultarTurnos_Click" />
+            <asp:Button ID="BtnConsultarTurno" runat="server" Text="Consultar turno" CssClass="clinic-button clinic-button--secondary" OnClick="BtnConsultarTurnos_Click" />
         </div>
         <div class="col">
         </div>
@@ -60,7 +60,7 @@
         <asp:Panel ID="PnConsultarTurno" runat="server" CssClass="form-group">
             <div class="row align-items-start">
                 <div class="col" align="right">
-                    <label for="Buscar Por" class="theme-primary ">Buscar Por:</label>
+                    <label for="Buscar Por" class="form-label">Buscar por:</label>
                 </div>
                 <div class="col">
                     <asp:DropDownList ID="DdlBuscarPor" runat="server" CssClass="form-control">
@@ -72,11 +72,11 @@
                     <asp:TextBox ID="TxtBuscar" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
                 <div class="col">
-                    <asp:Button ID="BtnBuscar" runat="server" Text="Buscar" CssClass="theme-primary btn-solid btn-styled" />
+                    <asp:Button ID="BtnBuscar" runat="server" Text="Buscar" CssClass="clinic-button clinic-button--primary" />
                 </div>
             </div>
             <div class="container-text-center">
-                <asp:GridView ID="GvTurnos" runat="server" CssClass="table table-striped table-bordered"></asp:GridView>
+                <asp:GridView ID="GvTurnos" runat="server" CssClass="clinic-table"></asp:GridView>
             </div>
         </asp:Panel>
     </div>

@@ -95,9 +95,8 @@
         <div class="row g-3 align-items-center" style="margin-bottom: 30px;">
             <div class="col">
 
-                <asp:Button ID="BtnVolver" runat="server" Text="Volver" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnVolver_Click" />
-
-                <asp:Button ID="BtnGuardar" runat="server" Text="Guardar" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnGuardar_Click" />
+                <asp:Button ID="BtnVolver" runat="server" Text="Volver" CssClass="clinic-button clinic-button--secondary" OnClick="BtnVolver_Click" />
+                <asp:Button ID="BtnGuardar" runat="server" Text="Guardar" CssClass="clinic-button clinic-button--primary" OnClick="BtnGuardar_Click" />
 
 
             </div>
@@ -107,7 +106,7 @@
                     <ContentTemplate>
 
                         <div class="col">
-                            <asp:Button ID="BtnEliminar" runat="server" Text="Eliminar Médico" CssClass="theme-primary btn-solid btn-styled" BackColor="DarkRed" OnClick="BtnEliminar_Click" />
+                            <asp:Button ID="BtnEliminar" runat="server" Text="Eliminar Médico" CssClass="clinic-button clinic-button--danger" OnClick="BtnEliminar_Click" />
                         </div>
                         <%if (ConfirmarEliminarMedico)
                             {  %>
@@ -115,7 +114,7 @@
                             <asp:CheckBox ID="CheckBoxConfirmarEliminar" runat="server" Text="Confirmar Eliminacion" AutoPostBack="true" OnCheckedChanged="CheckBoxConfirmarEliminar_CheckedChanged" />
 
 
-                            <asp:Button ID="BtnConfirmarEliminar" runat="server" Text="Confirma Eliminacion" CssClass="theme-primary btn-solid btn-styled" BackColor="DarkRed" OnClick="BtnConfirmarEliminar_Click" />
+                            <asp:Button ID="BtnConfirmarEliminar" runat="server" Text="Confirma Eliminacion" CssClass="clinic-button clinic-button--danger" OnClick="BtnConfirmarEliminar_Click" />
                         </div>
                        <%} %>
                     </ContentTemplate>

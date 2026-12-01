@@ -139,9 +139,8 @@
             <div class="row g-3 align-items-center" style="margin-bottom: 20px;">
                 <div class="col">
 
-                    <asp:Button ID="BtnVolver" runat="server" Text="Volver" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnVolver_Click" />
-
-                    <asp:Button ID="BtnGuardarTurno" runat="server" Text="Guardar Turno" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnGuardarTurno_Click"/>
+                    <asp:Button ID="BtnVolver" runat="server" Text="Volver" CssClass="clinic-button clinic-button--secondary" OnClick="BtnVolver_Click" />
+                    <asp:Button ID="BtnGuardarTurno" runat="server" Text="Guardar Turno" CssClass="clinic-button clinic-button--primary" OnClick="BtnGuardarTurno_Click"/>
 
                 </div>
             </div>

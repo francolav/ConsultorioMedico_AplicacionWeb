@@ -1,24 +1,31 @@
 ﻿:root {
-    /* Paleta de colores */
     --color-primario: #187568;
-    --color-primario-hover: #125a50;
+    --color-primario-hover: #12594f;
+    --color-primario-activo: #0f4c44;
     --color-primario-claro: rgba(24, 117, 104, 0.18);
     --color-secundario-fondo: #ffffff;
-    --color-secundario-texto: #72817E;
-    --color-secundario-borde: #72817E;
-    --color-secundario-hover-fondo: #f4f6f5;
-    --color-fondo-pagina: #72817E;
+    --color-secundario-texto: #334155;
+    --color-secundario-borde: #cbd5e1;
+    --color-secundario-hover-fondo: #f1f5f4;
+    --color-fondo-pagina: #f4f6f9;
     --color-fondo-form: #ffffff;
     --color-fondo-input: #ffffff;
     --color-fondo-input-disabled: #e9ecef;
+    --color-fondo-tabla: #ffffff;
+    --color-fondo-tabla-cabecera: #eaf4f0;
+    --color-fondo-tabla-fila-alterna: #f8faf9;
+    --color-fondo-tabla-hover: #f0f7f5;
     --color-texto: #1f2927;
-    --color-texto-muted: #72817E;
-    --color-placeholder: #72817E;
+    --color-texto-muted: #64748b;
+    --color-placeholder: #72817e;
     --color-texto-sobre-primario: #ffffff;
-    --color-borde: #c5cecc;
+    --color-borde: #d7e0de;
     --color-borde-focus: #187568;
-    --color-error: #dc3545;
+    --color-error: #b42318;
+    --color-error-hover: #912018;
     --color-exito: #187568;
+    --color-aviso: #b45309;
+    --color-aviso-fondo: #fffbeb;
     /* Tipografía y bordes */
     --fuente-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --radio-borde: 8px;
@@ -32,6 +39,12 @@
 *::before,
 *::after {
     box-sizing: border-box;
+}
+
+body {
+    background-color: var(--color-fondo-pagina);
+    color: var(--color-texto);
+    font-family: var(--fuente-base);
 }
 
 /* Contenedor genérico de formulario */
@@ -154,57 +167,215 @@ main textarea {
     border-top: 1px solid var(--color-borde);
 }
 
-/* Botones genéricos */
-.form-acciones .btn {
+/* Shared application buttons */
+main .clinic-button {
+    appearance: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 10px 18px;
-    font-family: var(--fuente-base);
-    font-size: 0.92rem;
-    font-weight: 600;
-    text-decoration: none;
+    min-height: 40px;
+    padding: 9px 16px;
     border: 1px solid transparent;
     border-radius: var(--radio-boton);
+    font: 600 0.9rem var(--fuente-base);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
-    transition: background-color var(--transicion), border-color var(--transicion), opacity var(--transicion);
+    transition: background-color var(--transicion), border-color var(--transicion), color var(--transicion), box-shadow var(--transicion);
 }
 
-    .form-acciones .btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
+main input.clinic-button,
+main button.clinic-button {
+    -webkit-appearance: none;
+}
 
-.form-acciones .btn-primario {
+main .clinic-button:hover {
+    text-decoration: none;
+}
+
+.clinic-button:focus-visible {
+    outline: 3px solid var(--color-primario-claro);
+    outline-offset: 2px;
+}
+
+.clinic-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.clinic-button--primary {
     background-color: var(--color-primario);
+    border-color: var(--color-primario);
     color: var(--color-texto-sobre-primario);
 }
 
-    .form-acciones .btn-primario:hover:not(:disabled) {
-        background-color: var(--color-primario-hover);
-    }
-
-.form-acciones .btn-secundario {
-    background-color: var(--color-secundario-fondo);
-    color: var(--color-secundario-texto);
-    border-color: var(--color-secundario-borde);
+.clinic-button--primary:hover:not(:disabled) {
+    background-color: var(--color-primario-hover);
+    border-color: var(--color-primario-hover);
+    color: var(--color-texto-sobre-primario);
 }
 
-    .form-acciones .btn-secundario:hover:not(:disabled) {
-        background-color: var(--color-secundario-hover-fondo);
-    }
+.clinic-button--secondary {
+    background-color: var(--color-secundario-fondo);
+    border-color: var(--color-secundario-borde);
+    color: var(--color-secundario-texto);
+}
 
-.form-acciones .btn-peligro {
+.clinic-button--secondary:hover:not(:disabled) {
+    background-color: var(--color-secundario-hover-fondo);
+    border-color: #aebdb9;
+    color: var(--color-texto);
+}
+
+.clinic-button--danger {
     background-color: var(--color-error);
+    border-color: var(--color-error);
     color: #ffffff;
 }
 
-    .form-acciones .btn-peligro:hover:not(:disabled) {
-        opacity: 0.9;
+.clinic-button--danger:hover:not(:disabled) {
+    background-color: var(--color-error-hover);
+    border-color: var(--color-error-hover);
+    color: #ffffff;
+}
+
+.clinic-button--warning {
+    background-color: var(--color-aviso-fondo);
+    border-color: #f3d28b;
+    color: var(--color-aviso);
+}
+
+.clinic-button--warning:hover:not(:disabled) {
+    background-color: #fef3c7;
+    border-color: #e8bd62;
+    color: #92400e;
+}
+
+.clinic-button--small {
+    min-height: 32px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+}
+
+/* Shared ASP.NET GridView tables */
+.clinic-table {
+    width: 100%;
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--color-borde);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--color-fondo-tabla);
+    box-shadow: 0 4px 14px rgba(31, 41, 39, 0.08);
+    color: var(--color-texto);
+    font-size: 0.92rem;
+}
+
+.clinic-table th,
+.clinic-table td {
+    padding: 12px 14px;
+    border-right: 1px solid var(--color-borde);
+    border-bottom: 1px solid var(--color-borde);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.clinic-table th:last-child,
+.clinic-table td:last-child {
+    border-right: 0;
+}
+
+.clinic-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.clinic-table tr:first-child th {
+    background-color: var(--color-primario);
+    color: var(--color-texto-sobre-primario);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.clinic-table tr:nth-child(even) td {
+    background-color: var(--color-fondo-tabla-fila-alterna);
+}
+
+.clinic-table tr:hover td {
+    background-color: var(--color-fondo-tabla-hover);
+}
+
+.clinic-table .text-center { text-align: center; }
+.clinic-table .align-middle { vertical-align: middle; }
+
+/* Shared layout utilities for legacy form pages */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin-right: auto;
+    margin-left: auto;
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.row > .col {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.row > .col-md-6 {
+    flex: 0 0 calc(50% - 8px);
+    min-width: 0;
+}
+
+.row > .col-md-12,
+.row > .col-12 {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.align-items-start { align-items: flex-start; }
+.align-items-center { align-items: center; }
+.g-3 { gap: 1rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 1rem; }
+
+.badge-warning {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: var(--radio-boton);
+    background-color: var(--color-aviso-fondo);
+    color: var(--color-aviso);
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .container {
+        max-width: 100%;
     }
 
-/* Responsive para pantallas chicas */
+    .row > .col-md-6,
+    .row > .col-md-12 {
+        flex-basis: 100%;
+    }
+
+    .clinic-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
 @media (max-width: 600px) {
     .form-contenedor {
         margin: 12px;
@@ -215,7 +386,7 @@ main textarea {
         flex-direction: column-reverse;
     }
 
-        .form-acciones .btn {
-            width: 100%;
-        }
+    .form-acciones .clinic-button {
+        width: 100%;
+    }
 }

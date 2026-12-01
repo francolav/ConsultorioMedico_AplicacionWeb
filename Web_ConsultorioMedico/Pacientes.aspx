@@ -60,7 +60,7 @@
 
                     <asp:Label ID="LbFechaNacimiento" runat="server" Text="Fecha de Nacimiento:" ></asp:Label>
 
-                    <asp:TextBox ID="TxFechaNacimiento" runat="server" CssClass="form-control color-scheme-light" data-bs-toggle="datepicker " autocomplete="off"></asp:TextBox>
+                    <asp:TextBox ID="TxFechaNacimiento" runat="server" CssClass="form-control color-scheme-light" autocomplete="off"></asp:TextBox>
 
                 </div>
 
@@ -88,9 +88,8 @@
         <div class="row g-3 align-items-center" style="margin-bottom: 30px;">
             <div class="col">
                 <asp:Label ID="lbAvisoInactivo" Text="" CssClass="badge-warning" runat="server"></asp:Label>
-                <asp:Button ID="BtnVolver" runat="server" Text="Volver" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnVolver_Click" />
-
-                <asp:Button ID="BtnGuardar" runat="server" Text="Guardar" CssClass="theme-primary btn-solid btn-styled" OnClick="BtnGuardar_Click" />
+                <asp:Button ID="BtnVolver" runat="server" Text="Volver" CssClass="clinic-button clinic-button--secondary" OnClick="BtnVolver_Click" />
+                <asp:Button ID="BtnGuardar" runat="server" Text="Guardar" CssClass="clinic-button clinic-button--primary" OnClick="BtnGuardar_Click" />
 
 
             </div>

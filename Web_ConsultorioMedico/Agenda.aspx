@@ -6,7 +6,7 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div class="container">
         <asp:Label ID="lblMensaje" runat="server" Visible="false" />
-        <asp:GridView ID="gvAgenda" runat="server" AutoGenerateColumns="false" CssClass="table table-striped table-bordered" EmptyDataText="No hay turnos registrados.">
+        <asp:GridView ID="gvAgenda" runat="server" AutoGenerateColumns="false" CssClass="clinic-table" EmptyDataText="No hay turnos registrados.">
             <Columns>
                 <asp:BoundField DataField="Fecha" HeaderText="Fecha" DataFormatString="{0:dd/MM/yyyy}" />
                 <asp:TemplateField HeaderText="Hora">

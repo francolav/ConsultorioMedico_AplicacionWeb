@@ -5,7 +5,7 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
 
-    <asp:GridView CssClass="table table-striped table-bordered color-scheme-light " ID="gvListadoPaciente" runat="server"
+    <asp:GridView CssClass="clinic-table" ID="gvListadoPaciente" runat="server"
         AllowPaging="true" PageSize="5" DataKeyNames="Id" AutoGenerateColumns="false"
         OnSelectedIndexChanged="gvListadoPaciente_SelectedIndexChanged"
         OnPageIndexChanging="gvListadoPaciente_PageIndexChanging"
@@ -23,14 +23,14 @@
                 ItemStyle-CssClass="text-center align-middle" HeaderStyle-CssClass="text-center" />
             <asp:CommandField HeaderText="" ShowSelectButton="true" SelectText="Modificar"
                 HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center align-middle"
-                ControlStyle-CssClass="btn btn-ouline-danger btn-sm fw-bold" />
+                ControlStyle-CssClass="clinic-button clinic-button--secondary clinic-button--small" />
             <asp:TemplateField HeaderText="Eliminar" HeaderStyle-CssClass="text-center"
                 ItemStyle-CssClass="text-center align-middle">
                 <ItemTemplate>
                     <asp:LinkButton ID="btnEliminar" runat="server"
                         CommandName="Delete"
                         Text="X"
-                        CssClass="btn btn-outline-danger btn-sm fw-bold"
+                        CssClass="clinic-button clinic-button--danger clinic-button--small"
                         OnClientClick="return confirm('¿Estás seguro de que deseas eliminar este paciente?');" />
                 </ItemTemplate>
             </asp:TemplateField>
@@ -39,16 +39,16 @@
     </asp:GridView>
     <div class="row">
         <div class="col-12" style="margin-block-start: 20px">
-            <a href="Pacientes.aspx" class="clinic-action-button">Agregar paciente</a>
+            <a href="Pacientes.aspx" class="clinic-button clinic-button--primary">Agregar paciente</a>
         </div>
     </div>
 
     <div style="margin-block:20px">
-        <asp:Button runat="server" ID="btnMostrar" Text="Ver Inactivos" CssClass="btn-primary" BackColor="Blue" OnClick="btnMostrar_Click"/>
+        <asp:Button runat="server" ID="btnMostrar" Text="Ver Inactivos" CssClass="clinic-button clinic-button--secondary" OnClick="btnMostrar_Click"/>
     </div>
     
     <div>
-        <asp:GridView CssClass="table table-striped table-bordered color-scheme-light " ID="gvPacientesInactivos" runat="server"
+        <asp:GridView CssClass="clinic-table" ID="gvPacientesInactivos" runat="server"
             AllowPaging="true" PageSize="5" DataKeyNames="Id" AutoGenerateColumns="false"
             OnSelectedIndexChanged="gvPacientesInactivos_SelectedIndexChanged"
             OnPageIndexChanging="gvPacientesInactivos_PageIndexChanging">
@@ -65,7 +65,7 @@
                     ItemStyle-CssClass="text-center align-middle" HeaderStyle-CssClass="text-center" />
                 <asp:CommandField HeaderText="" ShowSelectButton="true" SelectText="Reactivar" 
                     HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center align-middle"
-                    ControlStyle-CssClass="btn btn-ouline-danger btn-sm fw-bold" />
+                    ControlStyle-CssClass="clinic-button clinic-button--primary clinic-button--small" />
 
             </Columns>
         </asp:GridView>
