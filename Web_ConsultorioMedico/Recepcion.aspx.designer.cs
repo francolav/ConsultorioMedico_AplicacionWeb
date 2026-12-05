@@ -24,15 +24,6 @@ namespace Web_ConsultorioMedico
         protected global::System.Web.UI.WebControls.GridView GvMedicosTurno;
 
         /// <summary>
-        /// GvTurnosEnProceso control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView GvTurnosEnProceso;
-
-        /// <summary>
         /// BtnNuevoTurno control.
         /// </summary>
         /// <remarks>
@@ -94,5 +85,19 @@ namespace Web_ConsultorioMedico
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView GvTurnos;
+
+        /// <summary>
+        /// Master property.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated property.
+        /// </remarks>
+        public new Web_ConsultorioMedico.MasterPage Master
+        {
+            get
+            {
+                return ((Web_ConsultorioMedico.MasterPage)(base.Master));
+            }
+        }
     }
 }

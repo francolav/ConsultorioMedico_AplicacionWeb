@@ -7,14 +7,17 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title><%: Page.Title %>SanaSana - Gestion Clínica</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&amp;display=swap" rel="stylesheet" />
 
-    <link href="~/Styles/main.css?v=20261130-2" rel="stylesheet" runat="server" />
-    <link href="~/Styles/FormStyles.css?v=20261130-2" rel="stylesheet" runat="server" />
+    <link href="~/Styles/main.css?v=20261204-inter" rel="stylesheet" runat="server" />
+    <link href="~/Styles/FormStyles.css?v=20261204-inter" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
 </head>
 <body>
-    <form id="Plantilla" runat="server">
+    <form id="Plantilla" runat="server" enctype="multipart/form-data">
         <div class ="app-container">
 
           <!-- Sidebar -->
@@ -67,7 +70,7 @@
                 </nav>
                         <nav class="sidebar-nav">
                             <asp:Panel ID="pnlAdministracionMenu" runat="server">
-                                <asp:HyperLink runat="server" NavigateUrl="~/Recepcion.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 22q-.83 0-1.41-.59T3 20V6q0-.82.59-1.41T5 4h1V2h2v2h8V2h2v2h1q.83 0 1.41.59T21 6v14q0 .82-.59 1.41T19 22H5Zm0-2h14V10H5v10ZM5 8h14V6H5v2Zm7 6q-.42 0-.71-.29T11 13t.29-.71T12 12t.71.29T13 13t-.29.71T12 14Z" /></svg><span>Resumen</span></asp:HyperLink>
+                                <asp:HyperLink runat="server" NavigateUrl="~/Recepcion.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v5h-8zm0 7h8v11h-8zM3 13h8v8H3z" /></svg><span>Resumen</span></asp:HyperLink>
                                 <asp:HyperLink runat="server" NavigateUrl="~/GestionMedicos.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.35 21 13.8 17.45l1.43-1.4 2.13 2.13 4.25-4.25L23 15.35 17.35 21ZM13.5 22q-2.7 0-4.6-1.9T7 15.5v-.57q-2.15-.35-3.58-2.01T2 9V3h3V2h2v4H5V5H4v4q0 1.65 1.18 2.82T8 13t2.83-1.18T12 9V5h-1v1H9V2h2v1h3v6q0 2.25-1.42 3.91T9 14.93v.57q0 1.88 1.31 3.19T13.5 20v2Z" /></svg><span>Profesionales</span></asp:HyperLink>
                                 <asp:HyperLink runat="server" NavigateUrl="~/PacientesLista.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 20v-2.8q0-.85.44-1.56.44-.71 1.16-1.09 1.55-.78 3.15-1.16T9 13t3.25.39 3.15 1.16q.72.38 1.16 1.09T17 17.2V20H1Zm18 0v-3q0-1.1-.61-2.11-.61-1.01-1.74-1.74 1.27.15 2.4.51 1.13.36 2.1.89.9.5 1.38 1.11T23 17v3h-4ZM6.18 10.83Q5 9.65 5 8t1.18-2.82T9 4t2.83 1.18T13 8t-1.17 2.82T9 12t-2.82-1.17Z" /></svg><span>Pacientes</span></asp:HyperLink>
                                 <asp:HyperLink runat="server" NavigateUrl="~/Usuarios.aspx" CssClass="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" /></svg><span>Usuarios</span></asp:HyperLink>
@@ -78,26 +81,25 @@
                             </asp:Panel>
                         </nav>
 
-             <!-- Pie del Sidebar: Usuario ingresado -->
+             <!-- Pie del Sidebar: usuario y opciones de cuenta -->
                             <div class="sidebar-footer">
-                                <div class="user-profile-card">
-                                    <div class="user-avatar">
+                                <asp:LinkButton ID="btnAbrirPerfil" runat="server" CssClass="user-profile-card" OnClick="btnAbrirPerfil_Click" CausesValidation="false">
+                                    <span class="user-avatar">
                                         <asp:Literal ID="litIniciales" runat="server"></asp:Literal>
-                                    </div>
-
-                                    <div class="user-info">
+                                        <asp:Image ID="imgAvatarSidebar" runat="server" CssClass="user-avatar-photo" Visible="false" AlternateText="Foto de perfil" />
+                                    </span>
+                                    <span class="user-info">
                                         <asp:Label ID="lblNombreUsuario" runat="server" CssClass="user-name"></asp:Label>
                                         <asp:Label ID="lblRolUsuario" runat="server" CssClass="user-role"></asp:Label>
-                                    </div>
-
-                                    <asp:LinkButton ID="btnCerrarSesion" runat="server" CssClass="logout-btn" ToolTip="Cerrar sesión" OnClick="btnCerrarSesion_Click">
-                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                            <polyline points="16 17 21 12 16 7"></polyline>
-                                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                                        </svg>
-                                    </asp:LinkButton>
-                                </div>
+                                    </span>
+                                    <span class="profile-chevron" aria-hidden="true">⌃</span>
+                                </asp:LinkButton>
+                                <asp:Panel ID="pnlUserMenu" runat="server" CssClass="user-menu" Visible="false">
+                                    <asp:Label ID="lblNombreCompletoMenu" runat="server" CssClass="user-menu-name"></asp:Label>
+                                    <asp:Label ID="lblRolMenu" runat="server" CssClass="user-menu-role"></asp:Label>
+                                    <asp:LinkButton ID="btnEditarPerfil" runat="server" CssClass="user-menu-action" OnClick="btnEditarPerfil_Click" CausesValidation="false">Editar perfil</asp:LinkButton>
+                                    <asp:LinkButton ID="btnCerrarSesion" runat="server" CssClass="user-menu-action user-menu-action--logout" OnClick="btnCerrarSesion_Click" CausesValidation="false">Salir de sesión</asp:LinkButton>
+                                </asp:Panel>
                             </div>
                 </aside>
                         <!-- FIN DE SIDEBAR -->
@@ -152,6 +154,74 @@
                 </main>
                 </div>
             </div>
+
+            <asp:Panel ID="pnlEditorPerfil" runat="server" CssClass="profile-modal" Visible="false">
+                <section class="profile-modal-card" role="dialog" aria-modal="true" aria-labelledby="tituloPerfil">
+                    <header class="profile-modal-header">
+                        <div>
+                            <h2 id="tituloPerfil">Mi perfil</h2>
+                            <p>Actualizá tus datos personales y de contacto.</p>
+                        </div>
+                        <asp:LinkButton ID="btnCerrarPerfil" runat="server" CssClass="profile-modal-close" ToolTip="Cerrar" OnClick="btnCerrarPerfil_Click" CausesValidation="false">×</asp:LinkButton>
+                    </header>
+                    <div class="profile-modal-body">
+                        <div class="profile-photo-section">
+                            <span class="profile-photo-preview">
+                                <asp:Literal ID="litInicialesPerfil" runat="server"></asp:Literal>
+                                <asp:Image ID="imgPerfilFoto" runat="server" Visible="false" AlternateText="Foto de perfil" />
+                            </span>
+                            <div>
+                                <asp:Label ID="lblSubirFoto" runat="server" AssociatedControlID="fuFotoPerfil" CssClass="profile-field-label" Text="Foto de perfil"></asp:Label>
+                                <asp:FileUpload ID="fuFotoPerfil" runat="server" CssClass="profile-file-input" />
+                                <small>JPG, PNG o GIF. Tamaño máximo: 4 MB.</small>
+                            </div>
+                        </div>
+                        <div class="profile-fields-grid">
+                            <div class="profile-field">
+                                <asp:Label ID="lblPerfilNombre" runat="server" AssociatedControlID="txtPerfilNombre" CssClass="profile-field-label" Text="Nombre"></asp:Label>
+                                <asp:TextBox ID="txtPerfilNombre" runat="server" CssClass="profile-input" MaxLength="50"></asp:TextBox>
+                            </div>
+                            <div class="profile-field">
+                                <asp:Label ID="lblPerfilApellido" runat="server" AssociatedControlID="txtPerfilApellido" CssClass="profile-field-label" Text="Apellido"></asp:Label>
+                                <asp:TextBox ID="txtPerfilApellido" runat="server" CssClass="profile-input" MaxLength="50"></asp:TextBox>
+                            </div>
+                            <div class="profile-field">
+                                <asp:Label ID="lblPerfilEmail" runat="server" AssociatedControlID="txtPerfilEmail" CssClass="profile-field-label" Text="Correo electrónico"></asp:Label>
+                                <asp:TextBox ID="txtPerfilEmail" runat="server" CssClass="profile-input" TextMode="Email" MaxLength="254"></asp:TextBox>
+                            </div>
+                            <div class="profile-field">
+                                <asp:Label ID="lblPerfilTelefono" runat="server" AssociatedControlID="txtPerfilTelefono" CssClass="profile-field-label" Text="Teléfono"></asp:Label>
+                                <asp:TextBox ID="txtPerfilTelefono" runat="server" CssClass="profile-input" MaxLength="50"></asp:TextBox>
+                            </div>
+                            <div class="profile-field profile-field--full">
+                                <asp:Label ID="lblPerfilDireccion" runat="server" AssociatedControlID="txtPerfilDireccion" CssClass="profile-field-label" Text="Dirección"></asp:Label>
+                                <asp:TextBox ID="txtPerfilDireccion" runat="server" CssClass="profile-input" MaxLength="300"></asp:TextBox>
+                            </div>
+                        </div>
+                        <asp:Panel ID="pnlDatosMedicoPerfil" runat="server" CssClass="profile-readonly-section" Visible="false">
+                            <h3>Área y horarios de atención</h3>
+                            <p><strong>Especialidades:</strong> <asp:Label ID="lblEspecialidadesPerfil" runat="server"></asp:Label></p>
+                            <asp:Repeater ID="rptHorariosPerfil" runat="server">
+                                <HeaderTemplate><div class="profile-schedule-list"></HeaderTemplate>
+                                <ItemTemplate><div class="profile-schedule-row"><span><%#: Eval("Dia") %> · <%#: Eval("Especialidad") %></span><strong><%#: Eval("Horario") %></strong></div></ItemTemplate>
+                                <FooterTemplate></div></FooterTemplate>
+                            </asp:Repeater>
+                            <asp:Label ID="lblSinHorariosPerfil" runat="server" CssClass="profile-help" Text="No hay horarios de atención cargados." Visible="false"></asp:Label>
+                            <p class="profile-notice">Solo un administrador puede cambiar tu información de horarios y área. Contactá a la recepción.</p>
+                        </asp:Panel>
+                        <asp:Panel ID="pnlDatosAdministracionPerfil" runat="server" CssClass="profile-readonly-section" Visible="false">
+                            <h3>Información de la cuenta</h3>
+                            <p><asp:Label ID="lblRolPerfil" runat="server"></asp:Label></p>
+                            <p class="profile-help">Podés actualizar tus datos personales, de contacto y foto desde esta ventana.</p>
+                        </asp:Panel>
+                        <asp:Label ID="lblPerfilMensaje" runat="server" CssClass="profile-message" EnableViewState="false"></asp:Label>
+                    </div>
+                    <footer class="profile-modal-actions">
+                        <asp:LinkButton ID="btnCancelarPerfil" runat="server" CssClass="clinic-button clinic-button--secondary" OnClick="btnCancelarPerfil_Click" CausesValidation="false">Cancelar</asp:LinkButton>
+                        <asp:LinkButton ID="btnGuardarPerfil" runat="server" CssClass="clinic-button clinic-button--primary" OnClick="btnGuardarPerfil_Click" CausesValidation="false">Guardar cambios</asp:LinkButton>
+                    </footer>
+                </section>
+            </asp:Panel>
         </form>
 </body>
 </html>

@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Acceso_a_Datos;
+using Dominio;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using Acceso_a_Datos;
-using Dominio;
 
 namespace Negocio
 {
@@ -377,6 +378,179 @@ namespace Negocio
             finally
             {
                 datos.cerrarConexion();
+            }
+        }
+
+        public PerfilUsuario obtenerPerfil(int idUsuario)
+        {
+            PerfilUsuario perfil = null;
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"
+                    SELECT u.Username, r.Nombre AS RolNombre,
+                           CASE WHEN m.IdMedico IS NULL THEN ISNULL(rc.Nombre, '') ELSE ISNULL(m.Nombre, '') END AS Nombre,
+                           CASE WHEN m.IdMedico IS NULL THEN ISNULL(rc.Apellido, '') ELSE ISNULL(m.Apellido, '') END AS Apellido,
+                           CASE WHEN m.IdMedico IS NULL THEN ISNULL(rc.Email, '') ELSE ISNULL(m.Email, '') END AS Email,
+                           CASE WHEN m.IdMedico IS NULL THEN ISNULL(rc.Telefono, '') ELSE ISNULL(m.Telefono, '') END AS Telefono,
+                           CASE WHEN m.IdMedico IS NULL THEN 0 ELSE 1 END AS EsMedico
+                    FROM Usuario u
+                    INNER JOIN Rol r ON r.IdRol = u.IdRol
+                    LEFT JOIN Recepcion rc ON rc.IdUsuario = u.IdUsuario
+                    LEFT JOIN Medico m ON m.IdUsuario = u.IdUsuario AND m.Eliminado = 0
+                    WHERE u.IdUsuario = @IdUsuario AND u.Activo = 1 AND u.Eliminado = 0");
+                datos.setearParametro("@IdUsuario", idUsuario);
+                datos.ejecutarConsulta();
+                if (!datos.Lector.Read())
+                    return null;
+
+                bool esMedico = Convert.ToBoolean(datos.Lector["EsMedico"]);
+
+                perfil = new PerfilUsuario
+                {
+                    IdUsuario = idUsuario,
+                    Username = Convert.ToString(datos.Lector["Username"]),
+                    RolNombre = Convert.ToString(datos.Lector["RolNombre"]),
+                    Nombre = Convert.ToString(datos.Lector["Nombre"]),
+                    Apellido = Convert.ToString(datos.Lector["Apellido"]),
+                    Email = Convert.ToString(datos.Lector["Email"]),
+                    Telefono = Convert.ToString(datos.Lector["Telefono"]),
+                    Direccion = string.Empty,
+                    FotoUrl = string.Empty,
+                    EsMedico = esMedico
+                };
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+
+            if (perfil.EsMedico)
+            {
+                cargarEspecialidadesPerfil(perfil);
+                cargarHorariosPerfil(perfil);
+            }
+            return perfil;
+        }
+
+        public void guardarPerfil(PerfilUsuario perfil)
+        {
+            if (perfil == null || perfil.IdUsuario <= 0)
+                throw new ArgumentException("El perfil de usuario no es válido.", "perfil");
+
+            if (perfil.EsMedico)
+            {
+                AccesoDatos datosMedico = new AccesoDatos();
+                try
+                {
+                    datosMedico.setearConsulta("UPDATE Medico SET Nombre = @Nombre, Apellido = @Apellido, Telefono = @Telefono, Email = @Email WHERE IdUsuario = @IdUsuario AND Eliminado = 0");
+                    datosMedico.setearParametro("@IdUsuario", perfil.IdUsuario);
+                    datosMedico.setearParametro("@Nombre", (object)(perfil.Nombre ?? string.Empty));
+                    datosMedico.setearParametro("@Apellido", (object)(perfil.Apellido ?? string.Empty));
+                    datosMedico.setearParametro("@Telefono", (object)(perfil.Telefono ?? string.Empty));
+                    datosMedico.setearParametro("@Email", (object)(perfil.Email ?? string.Empty));
+                    datosMedico.ejecutarAccion();
+                }
+                finally
+                {
+                    datosMedico.cerrarConexion();
+                }
+                return;
+            }
+
+            AccesoDatos datosRecepcion = new AccesoDatos();
+            try
+            {
+                datosRecepcion.setearConsulta(@"
+                    IF EXISTS (SELECT 1 FROM Recepcion WHERE IdUsuario = @IdUsuario)
+                        UPDATE Recepcion
+                        SET Nombre = @Nombre, Apellido = @Apellido, Email = @Email,
+                            Telefono = @Telefono
+                        WHERE IdUsuario = @IdUsuario;
+                    ELSE
+                        INSERT INTO Recepcion (IdUsuario, Nombre, Apellido, Email, Telefono)
+                        VALUES (@IdUsuario, @Nombre, @Apellido, @Email, @Telefono);"
+);
+                datosRecepcion.setearParametro("@IdUsuario", perfil.IdUsuario);
+                datosRecepcion.setearParametro("@Nombre", (object)(perfil.Nombre ?? string.Empty));
+                datosRecepcion.setearParametro("@Apellido", (object)(perfil.Apellido ?? string.Empty));
+                datosRecepcion.setearParametro("@Email", (object)(perfil.Email ?? string.Empty));
+                datosRecepcion.setearParametro("@Telefono", (object)(perfil.Telefono ?? string.Empty));
+                datosRecepcion.ejecutarAccion();
+            }
+            finally
+            {
+                datosRecepcion.cerrarConexion();
+            }
+        }
+
+        private void cargarEspecialidadesPerfil(PerfilUsuario perfil)
+        {
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"SELECT DISTINCT e.Nombre
+                    FROM Medico m
+                    INNER JOIN Especialidades me ON me.IdMedico = m.IdMedico
+                    INNER JOIN Especialidad e ON e.IdEspecialidad = me.IdEspecialidad
+                    WHERE m.IdUsuario = @IdUsuario AND m.Eliminado = 0 AND e.Eliminado = 0
+                    ORDER BY e.Nombre");
+                datos.setearParametro("@IdUsuario", perfil.IdUsuario);
+                datos.ejecutarConsulta();
+                List<string> especialidades = new List<string>();
+                while (datos.Lector.Read())
+                    especialidades.Add(Convert.ToString(datos.Lector["Nombre"]));
+                perfil.Especialidades = string.Join(", ", especialidades);
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
+        private void cargarHorariosPerfil(PerfilUsuario perfil)
+        {
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"
+                    SELECT a.DiaAtencion, a.HoraInicio, a.HoraFin, e.Nombre AS Especialidad
+                    FROM AgendaMedico a
+                    INNER JOIN Medico m ON m.IdMedico = a.IdMedico
+                    INNER JOIN Especialidad e ON e.IdEspecialidad = a.IdEspecialidad
+                    WHERE m.IdUsuario = @IdUsuario AND m.Eliminado = 0 AND a.Eliminado = 0
+                    ORDER BY a.DiaAtencion, a.HoraInicio");
+                datos.setearParametro("@IdUsuario", perfil.IdUsuario);
+                datos.ejecutarConsulta();
+                while (datos.Lector.Read())
+                {
+                    int dia = Convert.ToInt32(datos.Lector["DiaAtencion"]);
+                    perfil.Horarios.Add(new HorarioPerfil
+                    {
+                        Dia = nombreDiaPerfil(dia),
+                        Especialidad = Convert.ToString(datos.Lector["Especialidad"]),
+                        Horario = ((TimeSpan)datos.Lector["HoraInicio"]).ToString(@"hh\:mm") + " a " + ((TimeSpan)datos.Lector["HoraFin"]).ToString(@"hh\:mm")
+                    });
+                }
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
+        private string nombreDiaPerfil(int dia)
+        {
+            switch (dia)
+            {
+                case 1: return "Lunes";
+                case 2: return "Martes";
+                case 3: return "Miércoles";
+                case 4: return "Jueves";
+                case 5: return "Viernes";
+                case 6: return "Sábado";
+                case 7: return "Domingo";
+                default: return "Día no definido";
             }
         }
 

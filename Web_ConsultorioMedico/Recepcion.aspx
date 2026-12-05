@@ -27,18 +27,7 @@
                 </asp:GridView>
             </div>
 
-            <div class="col">
-                <h3>Turnos en Proceso</h3>
-                <div align="center" style="width: 300px; height: 200px; background-color: blueviolet;">
-                    <h1>FALTA GRIDVIEW</h1>
-                </div>
-                <asp:GridView ID="GvTurnosEnProceso" runat="server" CssClass="clinic-table"></asp:GridView>
-            </div>
-        </div>
-
         <div style="margin-top: 50px;">
-            <h2>Gestion de Turnos
-            </h2>
         </div>
     </div>
     <div class="row align-items-start" style="margin-top: 30px;">

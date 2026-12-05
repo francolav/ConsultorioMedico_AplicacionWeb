@@ -1,6 +1,7 @@
-﻿/*Tipografía*/
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
+﻿/* Tipografía */
+:root {
+    --fuente-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
 
 * {
     box-sizing: border-box;
@@ -8,8 +9,16 @@
     padding: 0;
 }
 
+html,
+body,
+button,
+input,
+select,
+textarea {
+    font-family: var(--fuente-base);
+}
+
 body {
-    font-family: 'Inter', sans-serif;
     background-color: #F4F7F6;
     color: #1E293B;
     min-height: 100vh;

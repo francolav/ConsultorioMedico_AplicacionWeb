@@ -168,7 +168,7 @@ main textarea {
 }
 
 /* Shared application buttons */
-main .clinic-button {
+.clinic-button {
     appearance: none;
     display: inline-flex;
     align-items: center;

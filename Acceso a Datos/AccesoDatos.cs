@@ -36,10 +36,10 @@ namespace Acceso_a_Datos
                 conexion.Open();
                 lector = comando.ExecuteReader();//a lector se le asigna la lectura traida de la bbdd de lo establecido en la consulta
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
-                throw ex;
+                throw;
             }
         }
 
@@ -51,9 +51,9 @@ namespace Acceso_a_Datos
                 conexion.Open();
                 comando.ExecuteNonQuery();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
         }
 
@@ -81,9 +81,9 @@ namespace Acceso_a_Datos
                 conexion.Open();
                 return comando.ExecuteScalar();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
         }
     }
