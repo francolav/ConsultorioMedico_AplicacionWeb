@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Recepcion" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="Recepcion.aspx.cs" Inherits="Web_ConsultorioMedico.Recepcion" %>
+﻿<%@ Page Title="Recepcion " Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="Recepcion.aspx.cs" Inherits="Web_ConsultorioMedico.Recepcion" %>
 <%@ MasterType VirtualPath="~/MasterPage.Master" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -11,10 +11,10 @@
         <div class="row align-items-start">
             <div class="col col-md-6">
                 <div>
-                    <h3>Medicos de turno </h3>
+                    <h3>Médicos de turno de hoy</h3>
                 </div>
 
-                <asp:GridView CssClass="clinic-table" ID="GvMedicosTurno" runat="server" AutoGenerateColumns="false">
+                <asp:GridView CssClass="clinic-table" ID="GvMedicosTurno" runat="server" AutoGenerateColumns="false" EmptyDataText="No hay médicos con agenda para hoy.">
                     <Columns>
                         <asp:BoundField DataField="NombreCompleto" HeaderText="Médico" />
                         <asp:TemplateField HeaderText="Especialidades">
@@ -22,7 +22,7 @@
                                 <%# Eval("NombresEspecialidades") != null ? string.Join(", ", (System.Collections.Generic.List<string>)Eval("NombresEspecialidades")) : "" %>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:BoundField DataField="matricula" HeaderText="Matrícula" />
+                        <asp:BoundField DataField="HorarioTurno" HeaderText="Horario" />
                     </Columns>
                 </asp:GridView>
             </div>

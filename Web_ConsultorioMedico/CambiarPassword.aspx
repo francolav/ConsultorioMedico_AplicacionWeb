@@ -6,10 +6,9 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Crear contraseña - SanaSana</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&amp;display=swap" rel="stylesheet" />
-    <link href="Styles/Login.css?v=20261204-inter" rel="stylesheet" />
+    <link href="Styles/main.css?v=20261204-buttons" rel="stylesheet" />
+    <link href="Styles/FormStyles.css?v=20261204-buttons" rel="stylesheet" />
+    <link href="Styles/Login.css?v=20261204-buttons" rel="stylesheet" />
 </head>
 <body>
     <form id="form1" runat="server">
@@ -35,7 +34,7 @@
                         <asp:TextBox ID="txtConfirmarPassword" runat="server" CssClass="input-control" TextMode="Password" placeholder="Confirmar contraseña" autocomplete="new-password" />
                     </div>
                     <p class="password-hint">Usá al menos 8 caracteres.</p>
-                    <asp:Button ID="btnGuardar" runat="server" Text="Guardar contraseña" CssClass="btn-login" OnClick="btnGuardar_Click" />
+                    <asp:Button ID="btnGuardar" runat="server" Text="Guardar contraseña" CssClass="clinic-button clinic-button--primary" OnClick="btnGuardar_Click" />
                 </div>
             </section>
             <aside class="login-visual" aria-hidden="true">

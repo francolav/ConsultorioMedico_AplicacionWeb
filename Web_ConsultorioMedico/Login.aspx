@@ -7,10 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Iniciar Sesión - SanaSana</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&amp;display=swap" rel="stylesheet" />
-    <link href="Styles/Login.css?v=20261204-inter" rel="stylesheet" />
+    <link href="Styles/main.css?v=20261204-buttons" rel="stylesheet" />
+    <link href="Styles/FormStyles.css?v=20261204-buttons" rel="stylesheet" />
+    <link href="Styles/Login.css?v=20261204-buttons" rel="stylesheet" />
 </head>
 <body>
     <form id="form1" runat="server">
@@ -42,10 +41,10 @@
 
                     <!-- Selector de categoría (Administración / Médico) -->
                     <div class="role-selector" role="group" aria-label="Categoría de usuario">
-                        <button type="button" class="role-btn active" data-role="Administracion">
+                        <button type="button" class="clinic-button clinic-button--primary clinic-button--small role-btn active" data-role="Administracion">
                             Administración
                         </button>
-                        <button type="button" class="role-btn" data-role="Medico">
+                        <button type="button" class="clinic-button clinic-button--secondary clinic-button--small role-btn" data-role="Medico">
                             Médico
                         </button>
                     </div>
@@ -75,7 +74,7 @@
                     </div>
 
                     <!-- Botón principal Login -->
-                    <asp:Button ID="btnLogin" runat="server" Text="Iniciar sesión" CssClass="btn-login" OnClick="btnLogin_Click" />
+                    <asp:Button ID="btnLogin" runat="server" Text="Iniciar sesión" CssClass="clinic-button clinic-button--primary" OnClick="btnLogin_Click" />
                     <asp:LinkButton ID="btnMostrarPrimerAcceso" runat="server" CssClass="first-access-link" Text="¿Inicias sesión por primera vez?" CausesValidation="false" OnClick="btnMostrarPrimerAcceso_Click" />
                     <asp:LinkButton ID="btnMostrarRecuperarClave" runat="server" CssClass="first-access-link" Text="¿Olvidaste tu clave?" CausesValidation="false" OnClick="btnMostrarRecuperarClave_Click" />
 
@@ -101,7 +100,7 @@
                             <asp:TextBox ID="txtPrimerAccesoConfirmacion" runat="server" CssClass="input-control" TextMode="Password" placeholder="Confirmar nueva contraseña" autocomplete="new-password" />
                         </div>
                         <p class="password-hint">La nueva contraseña debe tener al menos 8 caracteres.</p>
-                        <asp:Button ID="btnCompletarPrimerAcceso" runat="server" Text="Guardar nueva contraseña" CssClass="btn-login" OnClick="btnCompletarPrimerAcceso_Click" />
+                        <asp:Button ID="btnCompletarPrimerAcceso" runat="server" Text="Guardar nueva contraseña" CssClass="clinic-button clinic-button--primary" OnClick="btnCompletarPrimerAcceso_Click" />
                     </asp:Panel>
                 </div>
             </section>
@@ -120,8 +119,12 @@
 
             buttons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    buttons.forEach(function (b) { b.classList.remove('active'); });
-                    btn.classList.add('active');
+                    buttons.forEach(function (button) {
+                        button.classList.remove('active', 'clinic-button--primary');
+                        button.classList.add('clinic-button--secondary');
+                    });
+                    btn.classList.remove('clinic-button--secondary');
+                    btn.classList.add('active', 'clinic-button--primary');
                     if (hiddenRole) {
                         hiddenRole.value = btn.getAttribute('data-role');
                     }

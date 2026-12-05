@@ -10,6 +10,11 @@ namespace Negocio
 {
     public class AgendaMedicoNegocio
     {
+        public static int ObtenerDiaAtencion(DateTime fecha)
+        {
+            return fecha.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)fecha.DayOfWeek;
+        }
+
         List<AgendaMedico> agendaMedicos = new List<AgendaMedico>();
         AccesoDatos datos = new AccesoDatos();
         public List<AgendaMedico> cargarAgenda(int idMedico, int idEspecialidad)

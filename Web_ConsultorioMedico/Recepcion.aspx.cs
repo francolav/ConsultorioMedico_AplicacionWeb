@@ -25,7 +25,7 @@ namespace Web_ConsultorioMedico
 
             MedicoNegocio negocio = new MedicoNegocio();
 
-            List<Medico> listaMedicos = negocio.listar();
+            List<Medico> listaMedicos = negocio.listarDeTurno(DateTime.Today);
             GvMedicosTurno.DataSource = listaMedicos;
             GvMedicosTurno.DataBind();
         }

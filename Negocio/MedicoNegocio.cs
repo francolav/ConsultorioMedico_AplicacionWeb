@@ -85,6 +85,63 @@ namespace Negocio
             }
         }
 
+        public List<Medico> listarDeTurno(DateTime fecha)
+        {
+            List<Medico> lista = new List<Medico>();
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"
+                    SELECT m.IdMedico, m.Nombre, m.Apellido, e.IdEspecialidad,
+                           e.Nombre AS NombreEspecialidad, a.HoraInicio, a.HoraFin
+                    FROM AgendaMedico a
+                    INNER JOIN Medico m ON m.IdMedico = a.IdMedico
+                    INNER JOIN Especialidad e ON e.IdEspecialidad = a.IdEspecialidad
+                    WHERE a.DiaAtencion = @DiaAtencion
+                      AND a.Eliminado = 0
+                      AND m.Eliminado = 0
+                      AND e.Eliminado = 0
+                    ORDER BY m.Apellido, m.Nombre, a.HoraInicio");
+                datos.setearParametro("@DiaAtencion", AgendaMedicoNegocio.ObtenerDiaAtencion(fecha));
+                datos.ejecutarConsulta();
+
+                while (datos.Lector.Read())
+                {
+                    int idMedico = Convert.ToInt32(datos.Lector["IdMedico"]);
+                    Medico medico = lista.Find(m => m.id == idMedico);
+                    if (medico == null)
+                    {
+                        medico = new Medico
+                        {
+                            id = idMedico,
+                            Nombre = Convert.ToString(datos.Lector["Nombre"]),
+                            Apellido = Convert.ToString(datos.Lector["Apellido"])
+                        };
+                        lista.Add(medico);
+                    }
+
+                    int idEspecialidad = Convert.ToInt32(datos.Lector["IdEspecialidad"]);
+                    string nombreEspecialidad = Convert.ToString(datos.Lector["NombreEspecialidad"]);
+                    if (!medico.IdEspecialidades.Contains(idEspecialidad))
+                    {
+                        medico.IdEspecialidades.Add(idEspecialidad);
+                        medico.NombresEspecialidades.Add(nombreEspecialidad);
+                    }
+
+                    string horario = ((TimeSpan)datos.Lector["HoraInicio"]).ToString(@"hh\:mm")
+                        + " a " + ((TimeSpan)datos.Lector["HoraFin"]).ToString(@"hh\:mm");
+                    if (!medico.HorariosTurno.Contains(horario))
+                        medico.HorariosTurno.Add(horario);
+                }
+
+                return lista;
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
         public void agregar(Medico nuevo)
         {
             AccesoDatos datosMedico = new AccesoDatos();

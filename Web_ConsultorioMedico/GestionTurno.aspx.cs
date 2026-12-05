@@ -190,7 +190,7 @@ namespace Web_ConsultorioMedico
             List<AgendaMedico> agenda = agendaNegocio.cargarAgenda(idMedico, idEspecialidad);
 
 
-            List<int> diasHabilitados = agenda.Select(a => a.Dia).Distinct().ToList();
+            List<int> diasHabilitados = agenda.Select(a => a.Dia % 7).Distinct().ToList();
             // No deja elegir fechas pasadas
             TxSeleccionarFecha.Attributes["min"] = DateTime.Today.ToString("yyyy-MM-dd");
 
@@ -216,7 +216,7 @@ namespace Web_ConsultorioMedico
 
                 DateTime fechaSeleccionada = DateTime.ParseExact(TxSeleccionarFecha.Text, "d/M/yyyy", System.Globalization.CultureInfo.InvariantCulture);
                 int idMedico = int.Parse(DdlMedico.SelectedValue);
-                int diaSemana = (int)fechaSeleccionada.DayOfWeek; // 0=Domingo ... 6=Sábado
+                int diaSemana = AgendaMedicoNegocio.ObtenerDiaAtencion(fechaSeleccionada);
                 
 
                 List<AgendaMedico> agenda = (List<AgendaMedico>)Session["Agenda"];

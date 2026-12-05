@@ -15,6 +15,8 @@ namespace Dominio
         public List<int> IdEspecialidades { get; set; }
         public List<string> NombresEspecialidades { get; set; }
         public string Matricula { get; set; }
+        public List<string> HorariosTurno { get; set; }
+        public string HorarioTurno { get { return string.Join(", ", HorariosTurno); } }
         public List<AgendaMedico> agenda { get; set; }
         public bool Eliminado { get; set; }
         public string NombreCompleto { get { return Nombre + " " + Apellido; } }
@@ -23,6 +25,7 @@ namespace Dominio
         {
             IdEspecialidades = new List<int>();
             NombresEspecialidades = new List<string>();
+            HorariosTurno = new List<string>();
             agenda = new List<AgendaMedico>();
         }
 
