@@ -33,7 +33,7 @@ namespace Web_ConsultorioMedico
 
             if (!string.IsNullOrEmpty(textoPrimario))
             {
-                litBtnPrimario.Text = textoPrimario;
+                btnPrimario.Text = textoPrimario;
                 btnPrimario.Visible = true;
             }
             else
@@ -41,6 +41,16 @@ namespace Web_ConsultorioMedico
                 btnPrimario.Visible = false;
             }
         }
+
+        public void ConfigurarAccionesEncabezado(string urlBotonPrimario, EventHandler accionBotonSecundario)
+        {
+            if (!string.IsNullOrEmpty(urlBotonPrimario))
+                btnPrimario.NavigateUrl = ResolveUrl(urlBotonPrimario);
+
+            if (accionBotonSecundario != null)
+                btnSecundario.Click += accionBotonSecundario;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario usuario = SeguridadWeb.UsuarioActual(Context);

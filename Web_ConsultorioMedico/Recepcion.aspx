@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Recepcion " Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="Recepcion.aspx.cs" Inherits="Web_ConsultorioMedico.Recepcion" %>
+﻿<%@ Page Title="Recepción " Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="Recepcion.aspx.cs" Inherits="Web_ConsultorioMedico.Recepcion" %>
 <%@ MasterType VirtualPath="~/MasterPage.Master" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -29,20 +29,6 @@
 
         <div style="margin-top: 50px;">
         </div>
-    </div>
-    <div class="row align-items-start" style="margin-top: 30px;">
-        <div class="col">
-        </div>
-        <div class="col" align="center">
-
-            <asp:Button ID="BtnNuevoTurno" runat="server" Text="Nuevo turno" CssClass="clinic-button clinic-button--primary" OnClick="BtnNuevoTurno_Click" />
-        </div>
-        <div class="col" align="center">
-            <asp:Button ID="BtnConsultarTurno" runat="server" Text="Consultar turno" CssClass="clinic-button clinic-button--secondary" OnClick="BtnConsultarTurnos_Click" />
-        </div>
-        <div class="col">
-        </div>
-
     </div>
     <div style="margin-top: 50px; margin-block-end: 100px;">
 

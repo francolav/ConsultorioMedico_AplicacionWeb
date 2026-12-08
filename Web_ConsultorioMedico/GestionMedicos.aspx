@@ -32,11 +32,5 @@
                 </asp:GridView>
             </div>
         </div>
-        <div class="row mt-3">
-            <div class="col-md-12 text-right">
-                
-                <asp:Button ID="btnAgregarMedico" runat="server" Text="Agregar Médico" CssClass="clinic-button clinic-button--primary" OnClick="btnAgregarMedico_Click" />
-            </div>
-        </div>
     </div>
 </asp:Content>

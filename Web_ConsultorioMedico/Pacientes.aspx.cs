@@ -28,7 +28,7 @@ namespace Web_ConsultorioMedico
                 if (!IsPostBack)
                 {
                   
-                    Master.ConfigurarEncabezado("Gestion Pacientes", "Alta, Baja y Modificacion Pacientes");
+                    Master.ConfigurarEncabezado("Gestión de Pacientes", "Crea, modifica y elimina Pacientes de la lista");
 
                     listaObrasSociales = obraSocialNegocio.listar();
                     DdlObraSocial.DataSource = listaObrasSociales;

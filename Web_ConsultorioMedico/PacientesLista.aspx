@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="PacientesLista.aspx.cs" Inherits="Web_ConsultorioMedico.PacientesLista" %>
+﻿<%@ Page Title="Gestión de Pacientes " Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="PacientesLista.aspx.cs" Inherits="Web_ConsultorioMedico.PacientesLista" %>
 
 <%@ MasterType VirtualPath="~/MasterPage.Master" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -21,7 +21,7 @@
                 ItemStyle-CssClass="text-center align-middle" />
             <asp:BoundField DataField="ObraSocial.Nombre" HeaderText="ObraSocial"
                 ItemStyle-CssClass="text-center align-middle" HeaderStyle-CssClass="text-center" />
-            <asp:CommandField HeaderText="" ShowSelectButton="true" SelectText="Modificar"
+            <asp:CommandField HeaderText="Modificar" ShowSelectButton="true" SelectText="Modificar"
                 HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center align-middle"
                 ControlStyle-CssClass="clinic-button clinic-button--secondary clinic-button--small" />
             <asp:TemplateField HeaderText="Eliminar" HeaderStyle-CssClass="text-center"
@@ -37,16 +37,6 @@
 
         </Columns>
     </asp:GridView>
-    <div class="row">
-        <div class="col-12" style="margin-block-start: 20px">
-            <a href="Pacientes.aspx" class="clinic-button clinic-button--primary">Agregar paciente</a>
-        </div>
-    </div>
-
-    <div style="margin-block:20px">
-        <asp:Button runat="server" ID="btnMostrar" Text="Ver Inactivos" CssClass="clinic-button clinic-button--secondary" OnClick="btnMostrar_Click"/>
-    </div>
-    
     <div>
         <asp:GridView CssClass="clinic-table" ID="gvPacientesInactivos" runat="server"
             AllowPaging="true" PageSize="5" DataKeyNames="Id" AutoGenerateColumns="false"

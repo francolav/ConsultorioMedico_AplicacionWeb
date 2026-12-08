@@ -13,10 +13,12 @@ namespace Web_ConsultorioMedico
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Master.ConfigurarEncabezado("Resumen médico", "Resumen de tus próximos turnos", null, "Ver agenda completa");
+            Master.ConfigurarAccionesEncabezado("~/Agenda.aspx", null);
+
             if (IsPostBack)
                 return;
 
-            ((MasterPage)Master).ConfigurarEncabezado("Resumen médico", "Resumen de tus próximos turnos");
             Usuario usuario = SeguridadWeb.UsuarioActual(Context);
             int idMedico = medicoNegocio.obtenerIdPorUsuario(usuario.IdUsuario);
             if (idMedico == 0)

@@ -170,21 +170,37 @@ namespace Web_ConsultorioMedico
         /// <summary>
         /// PnlUsuarioMedico control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel PnlUsuarioMedico;
 
         /// <summary>
         /// LbUsername control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Label LbUsername;
 
         /// <summary>
         /// TxUsername control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox TxUsername;
 
         /// <summary>
         /// LbDisponibilidadUsername control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Label LbDisponibilidadUsername;
 
         /// <summary>

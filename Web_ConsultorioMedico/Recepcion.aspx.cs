@@ -17,11 +17,11 @@ namespace Web_ConsultorioMedico
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Master.ConfigurarEncabezado("Agenda del día", "Resumen de la jornada y gestión de turnos", "Consultar turno", "Nuevo turno");
+            Master.ConfigurarAccionesEncabezado("~/GestionTurno.aspx", BtnConsultarTurnos_Click);
+
             if (!IsPostBack)
-            {
-                ((MasterPage)Master).ConfigurarEncabezado("Agenda del día", "Resumen de la jornada y gestión de turnos");
                 PnConsultarTurno.Style["display"] = "none";
-            }
 
             MedicoNegocio negocio = new MedicoNegocio();
 
@@ -30,10 +30,6 @@ namespace Web_ConsultorioMedico
             GvMedicosTurno.DataBind();
         }
 
-        protected void BtnNuevoTurno_Click(object sender, EventArgs e)
-        {
-            Response.Redirect("GestionTurno.aspx");
-        }
         protected void BtnConsultarTurnos_Click(object sender, EventArgs e)
         {
 

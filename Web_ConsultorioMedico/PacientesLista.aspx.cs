@@ -17,11 +17,13 @@ namespace Web_ConsultorioMedico
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Master.ConfigurarEncabezado("Lista de Pacientes", "Acá veras la lista de pacientes activos", "Ver Inactivos", "Agregar paciente");
+            Master.ConfigurarAccionesEncabezado("~/Pacientes.aspx", btnMostrar_Click);
+
             if (!IsPostBack)
             {
                 cargarActivos();
                 gvPacientesInactivos.Visible = false;
-                Master.ConfigurarEncabezado("Pacientes", "Listado Pacientes");
             }
         }
 

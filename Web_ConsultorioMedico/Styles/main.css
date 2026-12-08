@@ -77,6 +77,9 @@
     justify-content: center;
     flex-shrink: 0;
 }
+.brand-name {
+    font-weight:700;
+}
 
 .brand-text {
     display: flex;

@@ -15,11 +15,11 @@ namespace Web_ConsultorioMedico
         List<Medico> listaMedicos = new List<Medico>();
         protected void Page_Load(object sender, EventArgs e)
         {
+            Master.ConfigurarEncabezado("Médicos", "Alta, baja y modificación de médicos", null, "Agregar Médico");
+            Master.ConfigurarAccionesEncabezado("~/AltaMedicos.aspx", null);
+
             if (!IsPostBack)
-            {
-                ((MasterPage)Master).ConfigurarEncabezado("Médicos", "Alta, baja y modificación de médicos");
                 cargarMedicos();
-            }
         }
 
         private void cargarMedicos()
@@ -48,9 +48,5 @@ namespace Web_ConsultorioMedico
             cargarMedicos();
         }
 
-        protected void btnAgregarMedico_Click(object sender, EventArgs e)
-        {
-            Response.Redirect("AltaMedicos.aspx");
-        }
     }
 }

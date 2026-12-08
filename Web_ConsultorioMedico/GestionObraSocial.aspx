@@ -1,4 +1,5 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="GestionObraSocial.aspx.cs" Inherits="Web_ConsultorioMedico.GestionObraSocial" %>
+﻿<%@ Page Title="Gestión de Obras Sociales" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="GestionObraSocial.aspx.cs" Inherits="Web_ConsultorioMedico.GestionObraSocial" %>
+<%@ MasterType VirtualPath="~/MasterPage.Master" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -9,7 +10,6 @@
         <div class="row">
             <div class="col-md-12">
 
-                <h2>Gestión de Obras Sociales</h2>
                 <asp:GridView ID="GvObrasSociales" runat="server" AutoGenerateColumns="False" CssClass="clinic-table">
                     <Columns>
 
@@ -23,9 +23,6 @@
                     </Columns>
                 </asp:GridView>
 
-            </div>
-            <div class="col-md-12 mt-3">
-                <asp:Button ID="BtnAgregar" runat="server" Text="Agregar Nueva Obra Social" OnClick="BtnAgregar_Click" CssClass="clinic-button clinic-button--primary" />
             </div>
 
             <%if (agregar)

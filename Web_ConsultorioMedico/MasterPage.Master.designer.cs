@@ -210,16 +210,7 @@ namespace Web_ConsultorioMedico
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnPrimario;
-
-        /// <summary>
-        /// litBtnPrimario control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litBtnPrimario;
+        protected global::System.Web.UI.WebControls.HyperLink btnPrimario;
 
         /// <summary>
         /// MainContent control.

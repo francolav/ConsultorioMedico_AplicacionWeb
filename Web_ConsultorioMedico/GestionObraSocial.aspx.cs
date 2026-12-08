@@ -19,6 +19,9 @@ namespace Web_ConsultorioMedico
         
         protected void Page_Load(object sender, EventArgs e)
         {
+            ((MasterPage)Master).ConfigurarEncabezado("Gestión de Obras Sociales", "Administración de obras sociales", "Agregar Nueva Obra Social");
+            ((MasterPage)Master).ConfigurarAccionesEncabezado(null, BtnAgregar_Click);
+
             try
             {
                 if (!IsPostBack)
