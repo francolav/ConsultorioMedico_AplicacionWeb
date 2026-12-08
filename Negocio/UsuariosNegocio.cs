@@ -388,7 +388,7 @@ namespace Negocio
             try
             {
                 datos.setearConsulta(@"
-                    SELECT u.Username, r.Nombre AS RolNombre,
+                    SELECT u.Username, r.Nombre AS RolNombre, ISNULL(u.FotoPerfil, '') AS FotoPerfil,
                            CASE WHEN m.IdMedico IS NULL THEN ISNULL(rc.Nombre, '') ELSE ISNULL(m.Nombre, '') END AS Nombre,
                            CASE WHEN m.IdMedico IS NULL THEN ISNULL(rc.Apellido, '') ELSE ISNULL(m.Apellido, '') END AS Apellido,
                            CASE WHEN m.IdMedico IS NULL THEN ISNULL(rc.Email, '') ELSE ISNULL(m.Email, '') END AS Email,
@@ -416,7 +416,7 @@ namespace Negocio
                     Email = Convert.ToString(datos.Lector["Email"]),
                     Telefono = Convert.ToString(datos.Lector["Telefono"]),
                     Direccion = string.Empty,
-                    FotoUrl = string.Empty,
+                    FotoUrl = Convert.ToString(datos.Lector["FotoPerfil"]),
                     EsMedico = esMedico
                 };
             }
@@ -443,12 +443,18 @@ namespace Negocio
                 AccesoDatos datosMedico = new AccesoDatos();
                 try
                 {
-                    datosMedico.setearConsulta("UPDATE Medico SET Nombre = @Nombre, Apellido = @Apellido, Telefono = @Telefono, Email = @Email WHERE IdUsuario = @IdUsuario AND Eliminado = 0");
+                    datosMedico.setearConsulta(@"
+                        UPDATE Medico
+                        SET Nombre = @Nombre, Apellido = @Apellido, Telefono = @Telefono, Email = @Email, Direccion = @Direccion
+                        WHERE IdUsuario = @IdUsuario AND Eliminado = 0;
+                        UPDATE Usuario SET FotoPerfil = @FotoPerfil WHERE IdUsuario = @IdUsuario;");
                     datosMedico.setearParametro("@IdUsuario", perfil.IdUsuario);
+                    datosMedico.setearParametro("@FotoPerfil", (object)(perfil.FotoUrl ?? string.Empty));
                     datosMedico.setearParametro("@Nombre", (object)(perfil.Nombre ?? string.Empty));
                     datosMedico.setearParametro("@Apellido", (object)(perfil.Apellido ?? string.Empty));
                     datosMedico.setearParametro("@Telefono", (object)(perfil.Telefono ?? string.Empty));
                     datosMedico.setearParametro("@Email", (object)(perfil.Email ?? string.Empty));
+                    datosMedico.setearParametro("@Direccion", (object)(perfil.Direccion ?? string.Empty));
                     datosMedico.ejecutarAccion();
                 }
                 finally
@@ -464,17 +470,19 @@ namespace Negocio
                 datosRecepcion.setearConsulta(@"
                     IF EXISTS (SELECT 1 FROM Recepcion WHERE IdUsuario = @IdUsuario)
                         UPDATE Recepcion
-                        SET Nombre = @Nombre, Apellido = @Apellido, Email = @Email,
+                        SET Nombre = @Nombre, Apellido = @Apellido, Email = @Email, Direccion = @Direccion,
                             Telefono = @Telefono
                         WHERE IdUsuario = @IdUsuario;
                     ELSE
-                        INSERT INTO Recepcion (IdUsuario, Nombre, Apellido, Email, Telefono)
-                        VALUES (@IdUsuario, @Nombre, @Apellido, @Email, @Telefono);"
-);
+                        INSERT INTO Recepcion (IdUsuario, Nombre, Apellido, Email, Direccion, Telefono)
+                        VALUES (@IdUsuario, @Nombre, @Apellido, @Email, @Direccion, @Telefono);
+                    UPDATE Usuario SET FotoPerfil = @FotoPerfil WHERE IdUsuario = @IdUsuario;");
                 datosRecepcion.setearParametro("@IdUsuario", perfil.IdUsuario);
+                datosRecepcion.setearParametro("@FotoPerfil", (object)(perfil.FotoUrl ?? string.Empty));
                 datosRecepcion.setearParametro("@Nombre", (object)(perfil.Nombre ?? string.Empty));
                 datosRecepcion.setearParametro("@Apellido", (object)(perfil.Apellido ?? string.Empty));
                 datosRecepcion.setearParametro("@Email", (object)(perfil.Email ?? string.Empty));
+                datosRecepcion.setearParametro("@Direccion", (object)(perfil.Direccion ?? string.Empty));
                 datosRecepcion.setearParametro("@Telefono", (object)(perfil.Telefono ?? string.Empty));
                 datosRecepcion.ejecutarAccion();
             }

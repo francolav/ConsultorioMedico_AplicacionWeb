@@ -104,7 +104,7 @@
                 <!-- (ENCABEZADO Principal) -->
                 <div class="main-wrapper">
                 
-                    <!-- Cabecera Superior + buscador (Tengo que arreglar el top header, etiqueta div sin cierre, pertenece a la clase top header pero si cerro el div, excluye el search box) -->
+                    <!-- Cabecera Superior + buscador -->
                     <header>
                         <div class="top-header">
                             <div class ="sitename">

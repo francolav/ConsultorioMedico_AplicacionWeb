@@ -158,6 +158,12 @@ namespace Web_ConsultorioMedico
             string telefono = txtPerfilTelefono.Text.Trim();
             string direccion = txtPerfilDireccion.Text.Trim();
 
+            if (fuFotoPerfil.HasFile && (fuFotoPerfil.PostedFile.ContentLength <= 0 || fuFotoPerfil.PostedFile.ContentLength > 4 * 1024 * 1024))
+            {
+                lblPerfilMensaje.Text = "La foto debe tener un tamaño máximo de 4 MB.";
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(apellido))
             {
                 lblPerfilMensaje.Text = "Nombre y apellido son obligatorios.";
@@ -165,7 +171,7 @@ namespace Web_ConsultorioMedico
             }
             if (nombre.Length > 50 || apellido.Length > 50 || email.Length > 254 || telefono.Length > 50 || direccion.Length > 300)
             {
-                lblPerfilMensaje.Text = "Uno o más campos superan el largo permitido.";
+                lblPerfilMensaje.Text = "Nombre y apellido admiten hasta 50 caracteres, correo 254, teléfono 50 y dirección 300.";
                 return;
             }
             if (!string.IsNullOrWhiteSpace(email))
@@ -181,11 +187,11 @@ namespace Web_ConsultorioMedico
                 }
             }
 
+            Usuario usuario = SeguridadWeb.UsuarioActual(Context);
             string fotoUrl;
-            if (!IntentarGuardarFotoPerfil(out fotoUrl))
+            if (!IntentarGuardarFotoPerfil(out fotoUrl, nombre, apellido, usuario.IdUsuario))
                 return;
 
-            Usuario usuario = SeguridadWeb.UsuarioActual(Context);
             UsuariosNegocio usuariosNegocio = new UsuariosNegocio();
             PerfilUsuario perfil = usuariosNegocio.obtenerPerfil(usuario.IdUsuario);
             if (perfil == null)
@@ -210,17 +216,11 @@ namespace Web_ConsultorioMedico
             lblPerfilMensaje.Text = "El perfil se guardó correctamente.";
         }
 
-        private bool IntentarGuardarFotoPerfil(out string fotoUrl)
+        private bool IntentarGuardarFotoPerfil(out string fotoUrl, string nombre, string apellido, int idUsuario)
         {
             fotoUrl = null;
             if (!fuFotoPerfil.HasFile)
                 return true;
-
-            if (fuFotoPerfil.PostedFile.ContentLength <= 0 || fuFotoPerfil.PostedFile.ContentLength > 4 * 1024 * 1024)
-            {
-                lblPerfilMensaje.Text = "La foto debe tener un tamaño máximo de 4 MB.";
-                return false;
-            }
 
             string extension = Path.GetExtension(fuFotoPerfil.FileName);
             if (!string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase) &&
@@ -236,6 +236,7 @@ namespace Web_ConsultorioMedico
             {
                 using (System.Drawing.Image imagen = System.Drawing.Image.FromStream(fuFotoPerfil.PostedFile.InputStream, true, true))
                 {
+                    AplicarOrientacionExif(imagen);
                     if (imagen.Width > 6000 || imagen.Height > 6000)
                     {
                         lblPerfilMensaje.Text = "La resolución de la imagen es demasiado grande.";
@@ -244,7 +245,8 @@ namespace Web_ConsultorioMedico
 
                     string carpeta = Server.MapPath("~/UserPhotos");
                     Directory.CreateDirectory(carpeta);
-                    string nombreArchivo = Guid.NewGuid().ToString("N") + ".jpg";
+                    string nombrePerfil = string.Concat((nombre + apellido).Where(char.IsLetterOrDigit));
+                    string nombreArchivo = nombrePerfil + "Perfil-" + idUsuario + ".jpg";
                     string rutaArchivo = Path.Combine(carpeta, nombreArchivo);
                     using (Bitmap imagenNormalizada = new Bitmap(imagen))
                         imagenNormalizada.Save(rutaArchivo, ImageFormat.Jpeg);
@@ -258,6 +260,33 @@ namespace Web_ConsultorioMedico
                 lblPerfilMensaje.Text = "No se pudo leer la imagen. Elegí un archivo JPG, PNG o GIF válido.";
                 return false;
             }
+        }
+
+        private static void AplicarOrientacionExif(System.Drawing.Image imagen)
+        {
+            const int propiedadOrientacion = 0x0112;
+            if (!imagen.PropertyIdList.Contains(propiedadOrientacion))
+                return;
+
+            PropertyItem orientacionExif = imagen.GetPropertyItem(propiedadOrientacion);
+            if (orientacionExif.Value == null || orientacionExif.Value.Length < 2)
+                return;
+
+            ushort orientacion = BitConverter.ToUInt16(orientacionExif.Value, 0);
+            RotateFlipType rotacion;
+            switch (orientacion)
+            {
+                case 2: rotacion = RotateFlipType.RotateNoneFlipX; break;
+                case 3: rotacion = RotateFlipType.Rotate180FlipNone; break;
+                case 4: rotacion = RotateFlipType.Rotate180FlipX; break;
+                case 5: rotacion = RotateFlipType.Rotate90FlipX; break;
+                case 6: rotacion = RotateFlipType.Rotate90FlipNone; break;
+                case 7: rotacion = RotateFlipType.Rotate270FlipX; break;
+                case 8: rotacion = RotateFlipType.Rotate270FlipNone; break;
+                default: return;
+            }
+
+            imagen.RotateFlip(rotacion);
         }
 
         protected void btnCerrarSesion_Click(object sender, EventArgs e)

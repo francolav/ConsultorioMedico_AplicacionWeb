@@ -73,7 +73,6 @@
     <Content Include="GestionMedicos.aspx" />
     <Content Include="GestionObraSocial.aspx" />
     <Content Include="GestionTurno.aspx" />
-    <Content Include="Default.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Images\icon-add.svg" />
     <Content Include="Images\icon-agenda.svg" />
@@ -138,13 +137,6 @@
     </Compile>
     <Compile Include="GestionTurno.aspx.designer.cs">
       <DependentUpon>GestionTurno.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Default.aspx.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Default.aspx.designer.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -214,6 +206,7 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Content\" />
+    <Folder Include="Images\ProfilePhotos\" />
     <Folder Include="Models\" />
   </ItemGroup>
   <ItemGroup>
