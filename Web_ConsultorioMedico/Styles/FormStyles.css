@@ -430,3 +430,149 @@ main .clinic-button:hover {
         width: 100%;
     }
 }
+
+.agenda-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 20px;
+    align-items: start;
+    width: 100%;
+}
+
+.recepcion-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.recepcion-search {
+    grid-template-columns: minmax(120px, 0.7fr) minmax(140px, 1.3fr) auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.recepcion-search-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.professionals-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.professionals-panel-header h2 {
+    margin: 0;
+}
+
+.agenda-panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background: var(--color-secundario-fondo);
+    box-shadow: 0 4px 14px rgba(31, 41, 39, 0.08);
+}
+
+.agenda-panel h2 {
+    margin: 0 0 16px;
+    color: var(--color-texto);
+    font-size: 1.15rem;
+}
+
+.agenda-table {
+    margin-bottom: 0;
+    font-size: 0.84rem;
+}
+
+.agenda-table th,
+.agenda-table td {
+    padding: 10px 8px;
+}
+
+.agenda-hint,
+.agenda-message {
+    display: block;
+    margin: 0 0 14px;
+    color: var(--color-texto-muted);
+    line-height: 1.5;
+}
+
+.agenda-patient-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+}
+
+.agenda-patient-details div {
+    min-width: 0;
+}
+
+.agenda-patient-details dt {
+    color: var(--color-texto-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.agenda-patient-details dd {
+    margin: 3px 0 0;
+    overflow-wrap: anywhere;
+    color: var(--color-texto);
+}
+
+.agenda-panel h3 {
+    margin: 0 0 10px;
+    color: var(--color-texto);
+    font-size: 0.95rem;
+}
+
+.agenda-history-table {
+    font-size: 0.82rem;
+}
+
+.agenda-consultation-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.agenda-consultation-form .form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.agenda-consultation-form small {
+    color: var(--color-texto-muted);
+}
+
+@media (max-width: 1000px) {
+    .agenda-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .recepcion-search {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .recepcion-search {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .agenda-panel {
+        padding: 16px;
+    }
+
+    .agenda-patient-details {
+        grid-template-columns: 1fr;
+    }
+}

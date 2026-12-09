@@ -84,6 +84,142 @@ namespace Negocio
             }
         }
 
+        public List<Turno> listarDesdeFechaPorMedico(int idMedico, DateTime fecha)
+        {
+            List<Turno> turnosDelDia = new List<Turno>();
+            AccesoDatos datosTurnos = new AccesoDatos();
+            try
+            {
+                datosTurnos.setearConsulta(@"SELECT t.IdTurno, t.IdPaciente, t.IdMedico, t.IdEspecialidad, t.Fecha, t.Hora, t.Estado,
+                    p.Nombre AS PacienteNombre, p.Apellido AS PacienteApellido, p.FechaNacimiento AS PacienteFechaNacimiento,
+                    p.Telefono AS PacienteTelefono, p.Email AS PacienteEmail, e.Nombre AS EspecialidadNombre
+                    FROM Turno t
+                    INNER JOIN Paciente p ON p.IdPaciente = t.IdPaciente
+                    INNER JOIN Especialidad e ON e.IdEspecialidad = t.IdEspecialidad
+                    WHERE t.IdMedico = @IdMedico AND t.Fecha >= @Fecha
+                    ORDER BY t.Fecha, t.Hora");
+                datosTurnos.setearParametro("@IdMedico", idMedico);
+                datosTurnos.setearParametro("@Fecha", fecha.Date);
+                datosTurnos.ejecutarConsulta();
+                while (datosTurnos.Lector.Read())
+                {
+                    Turno turno = new Turno();
+                    turno.Id = (int)datosTurnos.Lector["IdTurno"];
+                    turno.IdPaciente = (int)datosTurnos.Lector["IdPaciente"];
+                    turno.IdMedico = (int)datosTurnos.Lector["IdMedico"];
+                    turno.IdEspecialidad = (int)datosTurnos.Lector["IdEspecialidad"];
+                    turno.Fecha = (DateTime)datosTurnos.Lector["Fecha"];
+                    turno.Hora = (TimeSpan)datosTurnos.Lector["Hora"];
+                    turno.Estado = (int)datosTurnos.Lector["Estado"];
+                    turno.PacienteNombre = (string)datosTurnos.Lector["PacienteNombre"];
+                    turno.PacienteApellido = (string)datosTurnos.Lector["PacienteApellido"];
+                    turno.PacienteFechaNacimiento = (DateTime)datosTurnos.Lector["PacienteFechaNacimiento"];
+                    turno.PacienteTelefono = datosTurnos.Lector["PacienteTelefono"] == DBNull.Value ? string.Empty : (string)datosTurnos.Lector["PacienteTelefono"];
+                    turno.PacienteEmail = datosTurnos.Lector["PacienteEmail"] == DBNull.Value ? string.Empty : (string)datosTurnos.Lector["PacienteEmail"];
+                    turno.EspecialidadNombre = (string)datosTurnos.Lector["EspecialidadNombre"];
+                    turnosDelDia.Add(turno);
+                }
+                return turnosDelDia;
+            }
+            finally
+            {
+                datosTurnos.cerrarConexion();
+            }
+        }
+
+        public List<Turno> buscarDesdeFechaPorPaciente(string criterio, string tipoBusqueda, DateTime desdeFecha)
+        {
+            string campoBusqueda;
+            if (tipoBusqueda == "DNI")
+                campoBusqueda = "p.Dni";
+            else if (tipoBusqueda == "Apellido")
+                campoBusqueda = "p.Apellido";
+            else
+                throw new ArgumentException("El tipo de búsqueda debe ser Apellido o DNI.", "tipoBusqueda");
+
+            List<Turno> resultados = new List<Turno>();
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"SELECT t.IdTurno, t.IdPaciente, t.IdMedico, t.IdEspecialidad, t.Fecha, t.Hora, t.Estado,
+                    p.Nombre + ' ' + p.Apellido AS PacienteNombre, e.Nombre AS EspecialidadNombre
+                    FROM Turno t
+                    INNER JOIN Paciente p ON p.IdPaciente = t.IdPaciente
+                    INNER JOIN Especialidad e ON e.IdEspecialidad = t.IdEspecialidad
+                    WHERE t.Fecha >= @DesdeFecha AND " + campoBusqueda + @" LIKE @Criterio
+                    ORDER BY t.Fecha, t.Hora");
+                datos.setearParametro("@DesdeFecha", desdeFecha.Date);
+                datos.setearParametro("@Criterio", "%" + criterio.Trim() + "%");
+                datos.ejecutarConsulta();
+                while (datos.Lector.Read())
+                {
+                    Turno turno = new Turno();
+                    turno.Id = (int)datos.Lector["IdTurno"];
+                    turno.IdPaciente = (int)datos.Lector["IdPaciente"];
+                    turno.IdMedico = (int)datos.Lector["IdMedico"];
+                    turno.IdEspecialidad = (int)datos.Lector["IdEspecialidad"];
+                    turno.Fecha = (DateTime)datos.Lector["Fecha"];
+                    turno.Hora = (TimeSpan)datos.Lector["Hora"];
+                    turno.Estado = (int)datos.Lector["Estado"];
+                    turno.PacienteNombre = (string)datos.Lector["PacienteNombre"];
+                    turno.EspecialidadNombre = (string)datos.Lector["EspecialidadNombre"];
+                    resultados.Add(turno);
+                }
+                return resultados;
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
+        public bool registrarConsulta(int idTurno, int idMedico, DateTime fecha, string detalle)
+        {
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"INSERT INTO Historial (IdPaciente, IdMedico, Fecha, Diagnostico)
+                    SELECT t.IdPaciente, t.IdMedico, t.Fecha, @Diagnostico
+                    FROM Turno t
+                    WHERE t.IdTurno = @IdTurno AND t.IdMedico = @IdMedico
+                        AND t.Fecha = @Fecha AND t.Estado = 1;
+                    SELECT @@ROWCOUNT;");
+                datos.setearParametro("@Diagnostico", detalle);
+                datos.setearParametro("@IdTurno", idTurno);
+                datos.setearParametro("@IdMedico", idMedico);
+                datos.setearParametro("@Fecha", fecha.Date);
+                return Convert.ToInt32(datos.ejecutarScalar()) == 1;
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
+        public List<Historial> listarHistorialPaciente(int idPaciente)
+        {
+            List<Historial> historial = new List<Historial>();
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta("SELECT Fecha, Diagnostico FROM Historial WHERE IdPaciente = @IdPaciente ORDER BY Fecha DESC, IdHistorial DESC");
+                datos.setearParametro("@IdPaciente", idPaciente);
+                datos.ejecutarConsulta();
+                while (datos.Lector.Read())
+                {
+                    Historial consulta = new Historial();
+                    consulta.Fecha = (DateTime)datos.Lector["Fecha"];
+                    consulta.Diagnostico = datos.Lector["Diagnostico"] == DBNull.Value ? string.Empty : (string)datos.Lector["Diagnostico"];
+                    historial.Add(consulta);
+                }
+                return historial;
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
         public void agregar(Turno nuevo)
         {
             AccesoDatos datos = new AccesoDatos();

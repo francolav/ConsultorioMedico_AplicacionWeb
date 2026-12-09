@@ -16,6 +16,10 @@ namespace Dominio
         public TimeSpan Hora { get; set; }
         public int Estado { get; set; }
         public string PacienteNombre { get; set; }
+        public string PacienteApellido { get; set; }
+        public DateTime PacienteFechaNacimiento { get; set; }
+        public string PacienteTelefono { get; set; }
+        public string PacienteEmail { get; set; }
         public string EspecialidadNombre { get; set; }
 
     }
