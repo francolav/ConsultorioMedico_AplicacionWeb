@@ -14,7 +14,7 @@
                     <asp:BoundField DataField="Hora" HeaderText="Hora" DataFormatString="{0:hh\:mm}" />
                     <asp:BoundField DataField="PacienteNombre" HeaderText="Paciente" />
                     <asp:BoundField DataField="EspecialidadNombre" HeaderText="Especialidad" />
-                    <asp:BoundField DataField="Estado" HeaderText="Estado" />
+                    <asp:BoundField DataField="EstadoDescripcion" HeaderText="Estado" />
                     <asp:TemplateField HeaderText="Historia médica">
                         <ItemTemplate>
                             <asp:LinkButton ID="btnVerHistoria" runat="server" CommandName="VerHistoria" CommandArgument='<%# Eval("Id") %>' Text="Ver Historia Médica" CssClass="clinic-button clinic-button--primary clinic-button--small" CausesValidation="false" />

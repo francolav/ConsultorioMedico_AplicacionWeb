@@ -23,6 +23,9 @@ namespace Web_ConsultorioMedico
         /// </remarks>
         protected global::System.Web.UI.ScriptManager ScriptManager1;
 
+        protected global::System.Web.UI.WebControls.Literal litTituloFormulario;
+        protected global::System.Web.UI.WebControls.Panel PnlDatosDni;
+
         /// <summary>
         /// LbDNI control.
         /// </summary>
@@ -114,6 +117,9 @@ namespace Web_ConsultorioMedico
         protected global::System.Web.UI.WebControls.TextBox TxApellido;
 
         /// <summary>
+        protected global::System.Web.UI.WebControls.Panel PnlDatosMatricula;
+
+        /// <summary>
         /// LbMatricula control.
         /// </summary>
         /// <remarks>
@@ -130,6 +136,9 @@ namespace Web_ConsultorioMedico
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox TxMatricula;
+
+        /// <summary>
+        protected global::System.Web.UI.WebControls.Panel PnlDatosTelefonoAlternativo;
 
         /// <summary>
         /// LbTelefonoAlternativo control.
@@ -150,6 +159,9 @@ namespace Web_ConsultorioMedico
         protected global::System.Web.UI.WebControls.TextBox TxTelefonoAlternativo;
 
         /// <summary>
+        protected global::System.Web.UI.WebControls.Panel PnlDatosEspecialidad;
+
+        /// <summary>
         /// LbEspecialidad control.
         /// </summary>
         /// <remarks>
@@ -166,6 +178,16 @@ namespace Web_ConsultorioMedico
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList DdlEspecialidad;
+
+        /// <summary>
+        /// PnlCrearUsuario control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel PnlCrearUsuario;
+
+        /// <summary>
+        /// CheckBoxCrearUsuario control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.CheckBox CheckBoxCrearUsuario;
 
         /// <summary>
         /// PnlUsuarioMedico control.
@@ -204,6 +226,11 @@ namespace Web_ConsultorioMedico
         protected global::System.Web.UI.WebControls.Label LbDisponibilidadUsername;
 
         /// <summary>
+        protected global::System.Web.UI.WebControls.Panel PnlConfirmarPasswordAdministrador;
+        protected global::System.Web.UI.WebControls.Label LblPasswordAdministrador;
+        protected global::System.Web.UI.WebControls.TextBox TxPasswordAdministrador;
+
+        /// <summary>
         /// BtnVolver control.
         /// </summary>
         /// <remarks>
@@ -221,40 +248,9 @@ namespace Web_ConsultorioMedico
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button BtnGuardar;
 
-        /// <summary>
-        /// UpdatePanel1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.UpdatePanel UpdatePanel1;
-
-        /// <summary>
-        /// BtnEliminar control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button BtnEliminar;
-
-        /// <summary>
-        /// CheckBoxConfirmarEliminar control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox CheckBoxConfirmarEliminar;
-
-        /// <summary>
-        /// BtnConfirmarEliminar control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button BtnConfirmarEliminar;
+        public new Web_ConsultorioMedico.MasterPage Master
+        {
+            get { return (Web_ConsultorioMedico.MasterPage)base.Master; }
+        }
     }
 }

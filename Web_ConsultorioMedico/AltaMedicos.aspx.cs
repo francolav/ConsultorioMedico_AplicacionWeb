@@ -20,36 +20,40 @@ namespace Web_ConsultorioMedico
         Medico medicoEncontrado = new Medico();
         private readonly UsuariosNegocio usuariosNegocio = new UsuariosNegocio();
 
-        public bool ConfirmarEliminarMedico { get; set; }
         protected void Page_Load(object sender, EventArgs e)
         {
             try
             {
+                bool modoAdministrador = EsModoAltaAdministrador();
+                Master.ConfigurarEncabezado(modoAdministrador ? "Alta de administrador" : "Médicos", modoAdministrador ? "Crear una cuenta de administrador" : "Alta, baja y modificación de médicos");
+                litTituloFormulario.Text = modoAdministrador ? "Alta de administrador" : "Gestión de Médicos";
+                configurarFormulario(modoAdministrador);
+
                 if (!IsPostBack)
                 {
-                    ConfirmarEliminarMedico = false;
                     Session["MedicoEncontrado"] = null;
-                    PnlUsuarioMedico.Visible = true;
+                    CheckBoxCrearUsuario.Checked = false;
 
-                    listaEspecialidades = especialidadNegocio.listar();
-                    DdlEspecialidad.DataSource = listaEspecialidades;
-                    DdlEspecialidad.DataTextField = "Nombre";
-                    DdlEspecialidad.DataValueField = "Id";
-                    DdlEspecialidad.DataBind();
+                    if (!modoAdministrador)
+                    {
+                        listaEspecialidades = especialidadNegocio.listar();
+                        DdlEspecialidad.DataSource = listaEspecialidades;
+                        DdlEspecialidad.DataTextField = "Nombre";
+                        DdlEspecialidad.DataValueField = "Id";
+                        DdlEspecialidad.DataBind();
+                    }
 
-                    BtnEliminar.Enabled = false;
-
-                    if (Request.QueryString["id"] != null)
+                    if (!modoAdministrador && Request.QueryString["id"] != null)
                     {
                         int id = int.Parse(Request.QueryString["id"]);
                         medicoEncontrado = mediconegocio.listar().Find(m => m.id == id);
                         if (medicoEncontrado != null)
                         {
                             cargarCampos(medicoEncontrado);
+                            PnlCrearUsuario.Visible = false;
                             PnlUsuarioMedico.Visible = false;
                             Session["MedicoEncontrado"] = medicoEncontrado;
                             BtnGuardar.Text = medicoEncontrado.Eliminado ? "Reactivar y Modificar" : "Modificar";
-                            BtnEliminar.Enabled = !medicoEncontrado.Eliminado;
                         }
                     }
 
@@ -64,6 +68,12 @@ namespace Web_ConsultorioMedico
 
         protected void BtnGuardar_Click(object sender, EventArgs e)
         {
+            if (EsModoAltaAdministrador())
+            {
+                crearAdministrador();
+                return;
+            }
+
             if (!validarFormulario())
                 return;
 
@@ -78,16 +88,108 @@ namespace Web_ConsultorioMedico
             }
             else
             {
-                if (!validarDisponibilidadUsername())
+                bool crearUsuario = CheckBoxCrearUsuario.Checked;
+                if (crearUsuario && !validarDisponibilidadUsername())
                     return;
 
-                int idRolMedico = usuariosNegocio.obtenerIdRolMedico();
                 Medico nuevoMedico = new Medico();
                 copiarCampos(nuevoMedico);
                 mediconegocio.agregar(nuevoMedico);
-                usuariosNegocio.altaUsuarioMedico(nuevoMedico.id, TxUsername.Text.Trim(), idRolMedico);
+                if (crearUsuario)
+                    usuariosNegocio.altaUsuarioMedico(nuevoMedico.id, TxUsername.Text.Trim(), usuariosNegocio.obtenerIdRolMedico());
                 Response.Redirect("GestionMedicos.aspx");
             }
+        }
+
+        private bool EsModoAltaAdministrador()
+        {
+            return string.Equals(Request.QueryString["tipo"], "administrador", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void configurarFormulario(bool modoAdministrador)
+        {
+            PnlDatosDni.Visible = !modoAdministrador;
+            PnlDatosMatricula.Visible = !modoAdministrador;
+            PnlDatosTelefonoAlternativo.Visible = !modoAdministrador;
+            PnlDatosEspecialidad.Visible = !modoAdministrador;
+            PnlCrearUsuario.Visible = !modoAdministrador;
+            PnlUsuarioMedico.Visible = modoAdministrador;
+            PnlConfirmarPasswordAdministrador.Visible = modoAdministrador;
+
+            if (modoAdministrador)
+            {
+                LbUsername.Text = "Nombre de usuario del administrador:";
+                BtnGuardar.Text = "Crear administrador";
+                LbDisponibilidadUsername.Text = string.Empty;
+            }
+        }
+
+        private void crearAdministrador()
+        {
+            string username = TxUsername.Text.Trim();
+            string nombre = TxNombre.Text.Trim();
+            string apellido = TxApellido.Text.Trim();
+            string email = TxEmail.Text.Trim();
+            string telefono = TxTelefono.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(apellido) || string.IsNullOrWhiteSpace(username))
+            {
+                mostrarErrorAdministrador("Completá nombre, apellido y nombre de usuario.");
+                return;
+            }
+            if (nombre.Length > 50 || apellido.Length > 50 || username.Length > 50 || email.Length > 254 || telefono.Length > 50)
+            {
+                mostrarErrorAdministrador("Nombre, apellido, usuario o contacto superan el largo permitido.");
+                return;
+            }
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                try
+                {
+                    new System.Net.Mail.MailAddress(email);
+                }
+                catch (FormatException)
+                {
+                    mostrarErrorAdministrador("Ingresá un correo electrónico válido.");
+                    return;
+                }
+            }
+            if (!usuariosNegocio.usernameDisponible(username))
+            {
+                mostrarErrorAdministrador("Ese nombre de usuario ya está en uso. Elegí otro.");
+                return;
+            }
+
+            Usuario administradorActual = SeguridadWeb.UsuarioActual(Context);
+            if (administradorActual == null || administradorActual.IdUsuario <= 0 || SeguridadWeb.CategoriaRol(administradorActual.Rol == null ? null : administradorActual.Rol.Nombre) != "Administracion")
+            {
+                Response.Redirect("~/Login.aspx", true);
+                return;
+            }
+
+            bool creado = usuariosNegocio.altaUsuarioAdministrador(
+                administradorActual.IdUsuario,
+                TxPasswordAdministrador.Text,
+                username,
+                nombre,
+                apellido,
+                email,
+                telefono);
+            TxPasswordAdministrador.Text = string.Empty;
+            if (!creado)
+            {
+                mostrarErrorAdministrador("La contraseña ingresada no es correcta o la cuenta actual ya no tiene permisos de administrador.");
+                return;
+            }
+
+            Session["AdministradorCreado"] = true;
+            Response.Redirect("~/Usuarios.aspx", true);
+        }
+
+        private void mostrarErrorAdministrador(string mensaje)
+        {
+            LbDisponibilidadUsername.CssClass = "form-error";
+            LbDisponibilidadUsername.Text = mensaje;
         }
 
         private bool validarFormulario()
@@ -122,6 +224,11 @@ namespace Web_ConsultorioMedico
             LbDisponibilidadUsername.CssClass = "form-exito";
             LbDisponibilidadUsername.Text = "El nombre de usuario está disponible.";
             return true;
+        }
+
+        protected void CheckBoxCrearUsuario_CheckedChanged(object sender, EventArgs e)
+        {
+            PnlUsuarioMedico.Visible = CheckBoxCrearUsuario.Checked;
         }
 
         protected void TxUsername_TextChanged(object sender, EventArgs e)
@@ -169,7 +276,7 @@ namespace Web_ConsultorioMedico
 
         protected void BtnVolver_Click(object sender, EventArgs e)
         {
-            Response.Redirect("GestionMedicos.aspx");
+            Response.Redirect(EsModoAltaAdministrador() ? "Usuarios.aspx" : "GestionMedicos.aspx");
         }
 
         protected void TxDniMedico_TextChange(object sender, EventArgs e)
@@ -187,14 +294,15 @@ namespace Web_ConsultorioMedico
                     if (medicoEncontrado != null)
                     {
                         cargarCampos(medicoEncontrado);
+                        PnlCrearUsuario.Visible = false;
                         PnlUsuarioMedico.Visible = false;
                         Session["MedicoEncontrado"] = medicoEncontrado;
                         BtnGuardar.Text = medicoEncontrado.Eliminado ? "Reactivar y Modificar" : "Modificar";
-                        BtnEliminar.Enabled = !medicoEncontrado.Eliminado;
                     }
                     else
                     {
-                        PnlUsuarioMedico.Visible = true;
+                        PnlCrearUsuario.Visible = true;
+                        PnlUsuarioMedico.Visible = CheckBoxCrearUsuario.Checked;
                         TxUsername.Text = string.Empty;
                         LbDisponibilidadUsername.Text = string.Empty;
                         LbDisponibilidadUsername.CssClass = "form-ayuda";
@@ -213,7 +321,6 @@ namespace Web_ConsultorioMedico
                         DdlEspecialidad.Enabled = true;
                         Session["MedicoEncontrado"] = null;
                         BtnGuardar.Text = "Guardar Nuevo";
-                        BtnEliminar.Enabled = false;
                     }
                 }
 
@@ -224,33 +331,5 @@ namespace Web_ConsultorioMedico
             }
         }
 
-        protected void BtnEliminar_Click(object sender, EventArgs e)
-        {
-            ConfirmarEliminarMedico = true;
-        }
-
-        protected void CheckBoxConfirmarEliminar_CheckedChanged(object sender, EventArgs e)
-        {
-            ConfirmarEliminarMedico = CheckBoxConfirmarEliminar.Checked;
-        }
-
-        protected void BtnConfirmarEliminar_Click(object sender, EventArgs e)
-        {
-            medicoEncontrado = (Medico)Session["MedicoEncontrado"];
-            if (medicoEncontrado != null)
-            {
-                mediconegocio.eliminar(medicoEncontrado.id);
-                Response.Write("<script>alert('Médico eliminado correctamente');</script>");
-                TxNombre.Text = "";
-                TxApellido.Text = "";
-                TxMatricula.Text = "";
-                TxTelefono.Text = "";
-                TxEmail.Text = "";
-                DdlEspecialidad.SelectedValue = "";
-                Session["MedicoEncontrado"] = null;
-                BtnGuardar.Text = "Guardar Nuevo";
-                BtnEliminar.Enabled = false;
-            }
-        }
     }
 }

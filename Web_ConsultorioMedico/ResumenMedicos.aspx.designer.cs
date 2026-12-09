@@ -15,6 +15,15 @@ namespace Web_ConsultorioMedico
     {
 
         /// <summary>
+        /// pnlResumenMedico control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlResumenMedico;
+
+        /// <summary>
         /// lblTurnosHoy control.
         /// </summary>
         /// <remarks>
@@ -40,6 +49,15 @@ namespace Web_ConsultorioMedico
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblMensaje;
+
+        /// <summary>
+        /// pnlResumenAdministracion control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlResumenAdministracion;
 
         /// <summary>
         /// Master property.

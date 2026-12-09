@@ -52,7 +52,7 @@
                     <asp:BoundField DataField="Hora" HeaderText="Hora" DataFormatString="{0:hh\:mm}" />
                     <asp:BoundField DataField="PacienteNombre" HeaderText="Paciente" />
                     <asp:BoundField DataField="EspecialidadNombre" HeaderText="Especialidad" />
-                    <asp:BoundField DataField="Estado" HeaderText="Estado" />
+                    <asp:BoundField DataField="EstadoDescripcion" HeaderText="Estado" />
                 </Columns>
             </asp:GridView>
         </section>

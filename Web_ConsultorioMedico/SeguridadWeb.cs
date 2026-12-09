@@ -50,7 +50,7 @@ namespace Web_ConsultorioMedico
 
             if (categoria == "Administracion")
             {
-                return nombrePagina == "GestionMedicos.aspx" || nombrePagina == "AltaMedicos.aspx" ||
+                return nombrePagina == "ResumenMedicos.aspx" || nombrePagina == "GestionMedicos.aspx" || nombrePagina == "AltaMedicos.aspx" ||
                     nombrePagina == "PacientesLista.aspx" || nombrePagina == "Pacientes.aspx" ||
                     nombrePagina == "Recepcion.aspx" || nombrePagina == "GestionTurno.aspx" ||
                     nombrePagina == "GestionObraSocial.aspx" || nombrePagina == "Usuarios.aspx";
@@ -63,9 +63,7 @@ namespace Web_ConsultorioMedico
         public static string PaginaInicio(Usuario usuario)
         {
             string categoria = usuario == null || usuario.Rol == null ? string.Empty : CategoriaRol(usuario.Rol.Nombre);
-            if (categoria == "Administracion")
-                return "~/GestionMedicos.aspx";
-            if (categoria == "Medico")
+            if (categoria == "Administracion" || categoria == "Medico")
                 return "~/ResumenMedicos.aspx";
             return "~/Login.aspx";
         }

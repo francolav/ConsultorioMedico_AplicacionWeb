@@ -68,6 +68,28 @@ namespace Web_ConsultorioMedico
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView GvTurnos;
 
+        protected global::System.Web.UI.WebControls.Label lblResultadoTurnos;
+
+        protected global::System.Web.UI.WebControls.Label lblBuscarPor;
+
+        protected global::System.Web.UI.WebControls.Label lblCriterioBusqueda;
+
+        protected global::System.Web.UI.WebControls.Panel pnlReprogramarTurno;
+
+        protected global::System.Web.UI.WebControls.Label lblNuevaFecha;
+
+        protected global::System.Web.UI.WebControls.TextBox txtNuevaFecha;
+
+        protected global::System.Web.UI.WebControls.Label lblNuevaHora;
+
+        protected global::System.Web.UI.WebControls.TextBox txtNuevaHora;
+
+        protected global::System.Web.UI.WebControls.Label lblErrorReprogramar;
+
+        protected global::System.Web.UI.WebControls.Button btnCancelarReprogramacion;
+
+        protected global::System.Web.UI.WebControls.Button btnConfirmarReprogramacion;
+
         /// <summary>
         /// Master property.
         /// </summary>

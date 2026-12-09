@@ -349,14 +349,19 @@ namespace Negocio
                             ;THROW 50001, N'Ese nombre de usuario ya está en uso.', 1;
                         END;
 
+                        IF NOT EXISTS (SELECT 1 FROM Medico WITH (UPDLOCK, HOLDLOCK) WHERE IdMedico = @IdMedico AND IdUsuario IS NULL AND Eliminado = 0)
+                        BEGIN
+                            ;THROW 50002, N'El médico ya tiene un usuario o no está disponible.', 1;
+                        END;
+
                         INSERT INTO Usuario (Username, PasswordHash, IdRol, RequiereCambioClave, Activo, Eliminado)
                         VALUES (@Username, @PasswordHash, @IdRol, 1, 1, 0);
                         SET @IdUsuario = CONVERT(int, SCOPE_IDENTITY());
 
-                        UPDATE Medico SET IdUsuario = @IdUsuario WHERE IdMedico = @IdMedico;
+                        UPDATE Medico SET IdUsuario = @IdUsuario WHERE IdMedico = @IdMedico AND IdUsuario IS NULL AND Eliminado = 0;
                         IF @@ROWCOUNT <> 1
                         BEGIN
-                            ;THROW 50002, N'No se encontró el médico para asociar el usuario.', 1;
+                            ;THROW 50003, N'No se encontró un médico disponible para asociar el usuario.', 1;
                         END;
 
                         COMMIT TRANSACTION;
@@ -378,6 +383,109 @@ namespace Negocio
             finally
             {
                 datos.cerrarConexion();
+            }
+        }
+
+        public bool altaUsuarioAdministrador(int idAdministradorActual, string passwordAdministradorActual, string username, string nombre, string apellido, string email, string telefono)
+        {
+            if (idAdministradorActual <= 0)
+                throw new ArgumentException("El administrador actual no es válido.", "idAdministradorActual");
+            if (string.IsNullOrWhiteSpace(passwordAdministradorActual))
+                return false;
+            if (string.IsNullOrWhiteSpace(username) || username.Trim().Length > 50)
+                throw new ArgumentException("El nombre de usuario es obligatorio y no puede superar 50 caracteres.", "username");
+            if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(apellido))
+                throw new ArgumentException("Nombre y apellido son obligatorios.");
+
+            string passwordHashActual;
+            AccesoDatos datosCredencial = new AccesoDatos();
+            try
+            {
+                datosCredencial.setearConsulta(@"
+                    SELECT u.PasswordHash
+                    FROM Usuario u
+                    INNER JOIN Rol r ON r.IdRol = u.IdRol
+                    WHERE u.IdUsuario = @IdUsuario AND u.Activo = 1 AND u.Eliminado = 0
+                      AND u.RequiereCambioClave = 0
+                      AND LOWER(r.Nombre COLLATE Latin1_General_CI_AI) IN (N'administracion', N'administrador', N'admin')");
+                datosCredencial.setearParametro("@IdUsuario", idAdministradorActual);
+                datosCredencial.ejecutarConsulta();
+                if (!datosCredencial.Lector.Read())
+                    return false;
+                passwordHashActual = Convert.ToString(datosCredencial.Lector["PasswordHash"]);
+            }
+            finally
+            {
+                datosCredencial.cerrarConexion();
+            }
+
+            if (!verificarPassword(passwordAdministradorActual, passwordHashActual))
+                return false;
+
+            string passwordHashTemporal = hashearPassword(PasswordTemporalInicial);
+            AccesoDatos datosAlta = new AccesoDatos();
+            try
+            {
+                datosAlta.setearConsulta(@"
+                    SET XACT_ABORT ON;
+                    DECLARE @IdRolAdministrador int;
+                    DECLARE @IdUsuarioNuevo int;
+                    BEGIN TRY
+                        BEGIN TRANSACTION;
+
+                        SELECT TOP 1 @IdRolAdministrador = IdRol
+                        FROM Rol WITH (UPDLOCK, HOLDLOCK)
+                        WHERE LOWER(Nombre COLLATE Latin1_General_CI_AI) IN (N'administracion', N'administrador', N'admin');
+
+                        IF @IdRolAdministrador IS NULL
+                            THROW 50010, N'No se encontró el rol de administrador en la base de datos.', 1;
+
+                        IF NOT EXISTS (
+                            SELECT 1
+                            FROM Usuario u WITH (UPDLOCK, HOLDLOCK)
+                            INNER JOIN Rol r ON r.IdRol = u.IdRol
+                            WHERE u.IdUsuario = @IdAdministradorActual
+                              AND u.PasswordHash = @PasswordHashActual
+                              AND u.Activo = 1 AND u.Eliminado = 0 AND u.RequiereCambioClave = 0
+                              AND LOWER(r.Nombre COLLATE Latin1_General_CI_AI) IN (N'administracion', N'administrador', N'admin'))
+                        BEGIN
+                            COMMIT TRANSACTION;
+                            SELECT CAST(0 AS bit) AS Creado;
+                            RETURN;
+                        END;
+
+                        IF EXISTS (SELECT 1 FROM Usuario WITH (UPDLOCK, HOLDLOCK) WHERE Username = @Username)
+                            THROW 50011, N'Ese nombre de usuario ya está en uso.', 1;
+
+                        INSERT INTO Usuario (Username, PasswordHash, IdRol, RequiereCambioClave, Activo, FechaCreacion, Eliminado)
+                        VALUES (@Username, @PasswordHashTemporal, @IdRolAdministrador, 1, 1, GETDATE(), 0);
+                        SET @IdUsuarioNuevo = CONVERT(int, SCOPE_IDENTITY());
+
+                        INSERT INTO Recepcion (IdUsuario, Nombre, Apellido, Email, Telefono)
+                        VALUES (@IdUsuarioNuevo, @Nombre, @Apellido, @Email, @Telefono);
+
+                        COMMIT TRANSACTION;
+                        SELECT CAST(1 AS bit) AS Creado;
+                    END TRY
+                    BEGIN CATCH
+                        IF @@TRANCOUNT > 0
+                            ROLLBACK TRANSACTION;
+                        THROW;
+                    END CATCH;");
+                datosAlta.setearParametro("@IdAdministradorActual", idAdministradorActual);
+                datosAlta.setearParametro("@PasswordHashActual", passwordHashActual);
+                datosAlta.setearParametro("@Username", username.Trim());
+                datosAlta.setearParametro("@PasswordHashTemporal", passwordHashTemporal);
+                datosAlta.setearParametro("@Nombre", nombre.Trim());
+                datosAlta.setearParametro("@Apellido", apellido.Trim());
+                datosAlta.setearParametro("@Email", (object)(email ?? string.Empty));
+                datosAlta.setearParametro("@Telefono", (object)(telefono ?? string.Empty));
+                datosAlta.ejecutarConsulta();
+                return datosAlta.Lector.Read() && Convert.ToBoolean(datosAlta.Lector["Creado"]);
+            }
+            finally
+            {
+                datosAlta.cerrarConexion();
             }
         }
 

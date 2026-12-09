@@ -8,7 +8,7 @@
     <title><%: Page.Title %>SanaSana - Gestion Clínica</title>
 
     <link href="~/Styles/main.css?v=20261208-brand-bold" rel="stylesheet" runat="server" />
-    <link href="~/Styles/FormStyles.css?v=20261208-recepcion-panels" rel="stylesheet" runat="server" />
+    <link href="~/Styles/FormStyles.css?v=20261208-resumen-header-align" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
 </head>
@@ -139,6 +139,7 @@
                         </asp:LinkButton>
 
                         <asp:HyperLink ID="btnPrimario" runat="server" CssClass="clinic-button clinic-button--primary" Visible="false" />
+                        <asp:LinkButton ID="btnPrimarioAccion" runat="server" CssClass="clinic-button clinic-button--primary" Visible="false" />
                     </div>
                 </div>
 

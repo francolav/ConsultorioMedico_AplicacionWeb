@@ -213,6 +213,15 @@ namespace Web_ConsultorioMedico
         protected global::System.Web.UI.WebControls.HyperLink btnPrimario;
 
         /// <summary>
+        /// btnPrimarioAccion control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnPrimarioAccion;
+
+        /// <summary>
         /// MainContent control.
         /// </summary>
         /// <remarks>

@@ -173,6 +173,98 @@ namespace Negocio
             }
         }
 
+        public bool cancelarTurno(int idTurno, DateTime fechaActual)
+        {
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"UPDATE Turno
+                    SET Estado = @EstadoCancelado
+                    WHERE IdTurno = @IdTurno AND Estado IN (@EstadoConfirmado, @EstadoReprogramado)
+                        AND Fecha >= @FechaActual;
+                    SELECT @@ROWCOUNT;");
+                datos.setearParametro("@EstadoCancelado", Turno.EstadoCancelado);
+                datos.setearParametro("@EstadoConfirmado", Turno.EstadoConfirmado);
+                datos.setearParametro("@EstadoReprogramado", Turno.EstadoReprogramado);
+                datos.setearParametro("@IdTurno", idTurno);
+                datos.setearParametro("@FechaActual", fechaActual.Date);
+                return Convert.ToInt32(datos.ejecutarScalar()) == 1;
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
+        public bool reprogramarTurno(int idTurno, DateTime nuevaFecha, TimeSpan nuevaHora, DateTime fechaActual)
+        {
+            if (nuevaFecha.Date < fechaActual.Date)
+                return false;
+
+            int idMedico;
+            int idEspecialidad;
+            AccesoDatos datosTurno = new AccesoDatos();
+            try
+            {
+                datosTurno.setearConsulta(@"SELECT IdMedico, IdEspecialidad
+                    FROM Turno
+                    WHERE IdTurno = @IdTurno AND Estado IN (@EstadoConfirmado, @EstadoReprogramado)
+                        AND Fecha >= @FechaActual");
+                datosTurno.setearParametro("@IdTurno", idTurno);
+                datosTurno.setearParametro("@EstadoConfirmado", Turno.EstadoConfirmado);
+                datosTurno.setearParametro("@EstadoReprogramado", Turno.EstadoReprogramado);
+                datosTurno.setearParametro("@FechaActual", fechaActual.Date);
+                datosTurno.ejecutarConsulta();
+                if (!datosTurno.Lector.Read())
+                    return false;
+
+                idMedico = (int)datosTurno.Lector["IdMedico"];
+                idEspecialidad = (int)datosTurno.Lector["IdEspecialidad"];
+            }
+            finally
+            {
+                datosTurno.cerrarConexion();
+            }
+
+            AgendaMedicoNegocio agendaNegocio = new AgendaMedicoNegocio();
+            List<AgendaMedico> agendas = agendaNegocio.cargarAgenda(idMedico, idEspecialidad);
+            int diaAtencion = AgendaMedicoNegocio.ObtenerDiaAtencion(nuevaFecha);
+            AgendaMedico agenda = agendas.Find(a => a.Dia == diaAtencion);
+            if (agenda == null || agenda.DuracionTurno <= TimeSpan.Zero
+                || nuevaHora < agenda.HoraInicio || nuevaHora >= agenda.HoraFin
+                || (nuevaHora - agenda.HoraInicio).Ticks % agenda.DuracionTurno.Ticks != 0)
+                return false;
+
+            AccesoDatos datosActualizar = new AccesoDatos();
+            try
+            {
+                datosActualizar.setearConsulta(@"UPDATE Turno
+                    SET Fecha = @NuevaFecha, Hora = @NuevaHora, Estado = @EstadoReprogramado
+                    WHERE IdTurno = @IdTurno AND Estado IN (@EstadoConfirmado, @EstadoReprogramado)
+                        AND Fecha >= @FechaActual
+                        AND NOT EXISTS (
+                            SELECT 1 FROM Turno ocupado
+                            WHERE ocupado.IdTurno <> Turno.IdTurno
+                                AND ocupado.IdMedico = Turno.IdMedico
+                                AND ocupado.IdEspecialidad = Turno.IdEspecialidad
+                                AND ocupado.Fecha = @NuevaFecha AND ocupado.Hora = @NuevaHora
+                                AND ocupado.Estado IN (@EstadoConfirmado, @EstadoReprogramado)
+                        );
+                    SELECT @@ROWCOUNT;");
+                datosActualizar.setearParametro("@NuevaFecha", nuevaFecha.Date);
+                datosActualizar.setearParametro("@NuevaHora", nuevaHora);
+                datosActualizar.setearParametro("@EstadoReprogramado", Turno.EstadoReprogramado);
+                datosActualizar.setearParametro("@EstadoConfirmado", Turno.EstadoConfirmado);
+                datosActualizar.setearParametro("@IdTurno", idTurno);
+                datosActualizar.setearParametro("@FechaActual", fechaActual.Date);
+                return Convert.ToInt32(datosActualizar.ejecutarScalar()) == 1;
+            }
+            finally
+            {
+                datosActualizar.cerrarConexion();
+            }
+        }
+
         public bool registrarConsulta(int idTurno, int idMedico, DateTime fecha, string detalle)
         {
             AccesoDatos datos = new AccesoDatos();
@@ -182,9 +274,11 @@ namespace Negocio
                     SELECT t.IdPaciente, t.IdMedico, t.Fecha, @Diagnostico
                     FROM Turno t
                     WHERE t.IdTurno = @IdTurno AND t.IdMedico = @IdMedico
-                        AND t.Fecha = @Fecha AND t.Estado = 1;
+                        AND t.Fecha = @Fecha AND t.Estado IN (@EstadoConfirmado, @EstadoReprogramado);
                     SELECT @@ROWCOUNT;");
                 datos.setearParametro("@Diagnostico", detalle);
+                datos.setearParametro("@EstadoConfirmado", Turno.EstadoConfirmado);
+                datos.setearParametro("@EstadoReprogramado", Turno.EstadoReprogramado);
                 datos.setearParametro("@IdTurno", idTurno);
                 datos.setearParametro("@IdMedico", idMedico);
                 datos.setearParametro("@Fecha", fecha.Date);

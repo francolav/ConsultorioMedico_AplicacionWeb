@@ -51,6 +51,14 @@ namespace Web_ConsultorioMedico
                 btnSecundario.Click += accionBotonSecundario;
         }
 
+        public void ConfigurarAccionBotonPrimario(string texto, EventHandler accion)
+        {
+            btnPrimario.Visible = false;
+            btnPrimarioAccion.Text = texto;
+            btnPrimarioAccion.Visible = true;
+            btnPrimarioAccion.Click += accion;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario usuario = SeguridadWeb.UsuarioActual(Context);

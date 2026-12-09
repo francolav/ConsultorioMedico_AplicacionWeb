@@ -1,4 +1,5 @@
 ﻿    <%@ Page Title="Medicos" Language="C#" MasterPageFile="~/MasterPage.Master" AutoEventWireup="true" CodeBehind="AltaMedicos.aspx.cs" Inherits="Web_ConsultorioMedico.AltaMedicos" %>
+<%@ MasterType VirtualPath="~/MasterPage.Master" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -6,7 +7,7 @@
     <asp:ScriptManager ID="ScriptManager1" runat="server">
     </asp:ScriptManager>
     <div class="container text-center ">
-        <h1>Gestion de Médicos</h1>
+        <h1><asp:Literal ID="litTituloFormulario" runat="server" Text="Gestión de Médicos" /></h1>
     </div>
 
     <div class="container ">
@@ -14,12 +15,12 @@
 
             <div class="col">
 
-                <div>
-
-                    <asp:Label ID="LbDNI" runat="server" Text="DNI Medico:" CssClass="form-label"></asp:Label>
-                    <asp:TextBox ID="TxDniMedico" runat="server" CssClass="form-control" OnTextChanged="TxDniMedico_TextChange" AutoPostBack="true"></asp:TextBox>
-
-                </div>
+                <asp:Panel ID="PnlDatosDni" runat="server">
+                    <div>
+                        <asp:Label ID="LbDNI" runat="server" Text="DNI Medico:" CssClass="form-label"></asp:Label>
+                        <asp:TextBox ID="TxDniMedico" runat="server" CssClass="form-control" OnTextChanged="TxDniMedico_TextChange" AutoPostBack="true"></asp:TextBox>
+                    </div>
+                </asp:Panel>
 
                 <div>
 
@@ -58,37 +59,42 @@
 
                 </div>
 
-                <div>
+                <asp:Panel ID="PnlDatosMatricula" runat="server">
+                    <div>
+                        <asp:Label ID="LbMatricula" runat="server" Text="Matrícula:" CssClass="form-label"></asp:Label>
+                        <asp:TextBox ID="TxMatricula" runat="server" CssClass="form-control"></asp:TextBox>
+                    </div>
+                </asp:Panel>
 
-                    <asp:Label ID="LbMatricula" runat="server" Text="Matrícula:" CssClass="form-label"></asp:Label>
+                <asp:Panel ID="PnlDatosTelefonoAlternativo" runat="server">
+                    <div>
+                        <asp:Label ID="LbTelefonoAlternativo" runat="server" Text="Teléfono Alternativo:" CssClass="form-label"></asp:Label>
+                        <asp:TextBox ID="TxTelefonoAlternativo" runat="server" CssClass="form-control"></asp:TextBox>
+                    </div>
+                </asp:Panel>
 
-                    <asp:TextBox ID="TxMatricula" runat="server" CssClass="form-control"></asp:TextBox>
-
-                </div>
-
-                <div>
-
-                    <asp:Label ID="LbTelefonoAlternativo" runat="server" Text="Teléfono Alternativo:" CssClass="form-label"></asp:Label>
-
-                    <asp:TextBox ID="TxTelefonoAlternativo" runat="server" CssClass="form-control"></asp:TextBox>
-
-                </div>
-
-                <div>
-
-                    <asp:Label ID="LbEspecialidad" runat="server" Text="Especialidad:" CssClass="form-label"></asp:Label>
-
-                    <asp:DropDownList ID="DdlEspecialidad" runat="server" CssClass="form-control" AppendDataBoundItems="true">
-                        <asp:ListItem Value="">Seleccione....</asp:ListItem>
-                    </asp:DropDownList>
-
-                </div>
+                <asp:Panel ID="PnlDatosEspecialidad" runat="server">
+                    <div>
+                        <asp:Label ID="LbEspecialidad" runat="server" Text="Especialidad:" CssClass="form-label"></asp:Label>
+                        <asp:DropDownList ID="DdlEspecialidad" runat="server" CssClass="form-control" AppendDataBoundItems="true">
+                            <asp:ListItem Value="">Seleccione....</asp:ListItem>
+                        </asp:DropDownList>
+                    </div>
+                </asp:Panel>
             </div>
         </div>
-        <asp:Panel ID="PnlUsuarioMedico" runat="server" CssClass="form-grupo" style="max-width: 420px; margin-top: 20px;">
+        <asp:Panel ID="PnlCrearUsuario" runat="server" CssClass="form-grupo alta-medico-checkbox" style="max-width: 520px; margin-top: 20px;">
+            <asp:CheckBox ID="CheckBoxCrearUsuario" runat="server" Text="¿Desea crear también el usuario del nuevo médico?" AutoPostBack="true" OnCheckedChanged="CheckBoxCrearUsuario_CheckedChanged" />
+        </asp:Panel>
+        <asp:Panel ID="PnlUsuarioMedico" runat="server" CssClass="form-grupo" style="max-width: 420px; margin-top: 20px;" Visible="false">
             <asp:Label ID="LbUsername" runat="server" Text="Usuario para el médico:" CssClass="form-label" AssociatedControlID="TxUsername" />
-            <asp:TextBox ID="TxUsername" runat="server" CssClass="form-control" AutoPostBack="true" OnTextChanged="TxUsername_TextChanged" autocomplete="username" />
+            <asp:TextBox ID="TxUsername" runat="server" CssClass="form-control" MaxLength="50" AutoPostBack="true" OnTextChanged="TxUsername_TextChanged" autocomplete="username" />
             <asp:Label ID="LbDisponibilidadUsername" runat="server" CssClass="form-ayuda" role="status" aria-live="polite" />
+        </asp:Panel>
+        <asp:Panel ID="PnlConfirmarPasswordAdministrador" runat="server" CssClass="form-grupo" style="max-width: 420px; margin-top: 20px;" Visible="false">
+            <asp:Label ID="LblPasswordAdministrador" runat="server" Text="Tu contraseña actual de administrador:" CssClass="form-label" AssociatedControlID="TxPasswordAdministrador" />
+            <asp:TextBox ID="TxPasswordAdministrador" runat="server" CssClass="form-control" TextMode="Password" autocomplete="current-password" />
+            <p class="form-ayuda">El nuevo administrador recibirá la contraseña temporal 1234 y deberá cambiarla al ingresar.</p>
         </asp:Panel>
     </div>
     <div class="container align-items-center" style="margin-block: 30px;">
@@ -101,25 +107,6 @@
 
             </div>
 
-            <div class="col">
-                <asp:UpdatePanel ID="UpdatePanel1" runat="server">
-                    <ContentTemplate>
-
-                        <div class="col">
-                            <asp:Button ID="BtnEliminar" runat="server" Text="Eliminar Médico" CssClass="clinic-button clinic-button--danger" OnClick="BtnEliminar_Click" />
-                        </div>
-                        <%if (ConfirmarEliminarMedico)
-                            {  %>
-                        <div class="col">
-                            <asp:CheckBox ID="CheckBoxConfirmarEliminar" runat="server" Text="Confirmar Eliminacion" AutoPostBack="true" OnCheckedChanged="CheckBoxConfirmarEliminar_CheckedChanged" />
-
-
-                            <asp:Button ID="BtnConfirmarEliminar" runat="server" Text="Confirma Eliminacion" CssClass="clinic-button clinic-button--danger" OnClick="BtnConfirmarEliminar_Click" />
-                        </div>
-                       <%} %>
-                    </ContentTemplate>
-                </asp:UpdatePanel>
-            </div>
         </div>
     </div>
 </asp:Content>

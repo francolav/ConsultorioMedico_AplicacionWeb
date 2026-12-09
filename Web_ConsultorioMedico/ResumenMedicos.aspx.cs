@@ -13,13 +13,19 @@ namespace Web_ConsultorioMedico
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            Master.ConfigurarEncabezado("Resumen médico", "Resumen de tus próximos turnos", null, "Ver agenda completa");
-            Master.ConfigurarAccionesEncabezado("~/Agenda.aspx", null);
+            Usuario usuario = SeguridadWeb.UsuarioActual(Context);
+            string categoria = SeguridadWeb.CategoriaRol(usuario.Rol.Nombre);
+            bool esMedico = categoria == "Medico";
 
-            if (IsPostBack)
+            Master.ConfigurarEncabezado("Resumen", esMedico ? "Resumen de tus próximos turnos" : "Resumen de administración", null, esMedico ? "Ver agenda completa" : null);
+            if (esMedico)
+                Master.ConfigurarAccionesEncabezado("~/Agenda.aspx", null);
+
+            pnlResumenMedico.Visible = esMedico;
+            pnlResumenAdministracion.Visible = categoria == "Administracion";
+            if (IsPostBack || !esMedico)
                 return;
 
-            Usuario usuario = SeguridadWeb.UsuarioActual(Context);
             int idMedico = medicoNegocio.obtenerIdPorUsuario(usuario.IdUsuario);
             if (idMedico == 0)
             {
@@ -30,8 +36,8 @@ namespace Web_ConsultorioMedico
 
             List<Turno> turnos = turnoNegocio.listarPorMedico(idMedico);
             DateTime hoy = DateTime.Today;
-            lblTurnosHoy.Text = turnos.Count(t => t.Fecha.Date == hoy && t.Estado == 1).ToString();
-            lblTurnosProximos.Text = turnos.Count(t => t.Fecha.Date > hoy && t.Fecha.Date <= hoy.AddDays(7) && t.Estado == 1).ToString();
+            lblTurnosHoy.Text = turnos.Count(t => t.Fecha.Date == hoy && (t.Estado == Turno.EstadoConfirmado || t.Estado == Turno.EstadoReprogramado)).ToString();
+            lblTurnosProximos.Text = turnos.Count(t => t.Fecha.Date > hoy && t.Fecha.Date <= hoy.AddDays(7) && (t.Estado == Turno.EstadoConfirmado || t.Estado == Turno.EstadoReprogramado)).ToString();
         }
     }
 }

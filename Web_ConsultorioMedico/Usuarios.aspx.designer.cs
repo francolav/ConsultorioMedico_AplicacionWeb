@@ -24,6 +24,51 @@ namespace Web_ConsultorioMedico
         protected global::System.Web.UI.WebControls.Label lblResultado;
 
         /// <summary>
+        /// pnlAgregarUsuario control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlAgregarUsuario;
+
+        /// <summary>
+        /// pnlMedicosDisponibles control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlMedicosDisponibles;
+
+        /// <summary>
+        /// lblMedicoDisponible control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblMedicoDisponible;
+
+        /// <summary>
+        /// ddlMedicosDisponibles control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList ddlMedicosDisponibles;
+
+        /// <summary>
+        /// lblUsernameNuevo control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblUsernameNuevo;
+
+        /// <summary>
+        /// txtUsernameNuevo control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.TextBox txtUsernameNuevo;
+
+        /// <summary>
+        /// btnCrearUsuario control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCrearUsuario;
+
+        /// <summary>
+        /// pnlSinMedicosDisponibles control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlSinMedicosDisponibles;
+
+        /// <summary>
+        /// lnkRegistrarMedico control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.HyperLink lnkRegistrarMedico;
+
+        /// <summary>
         /// gvUsuarios control.
         /// </summary>
         /// <remarks>

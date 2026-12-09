@@ -25,6 +25,35 @@ namespace Negocio
             return listar(true);
         }
 
+        public List<Medico> listarSinUsuario()
+        {
+            List<Medico> lista = new List<Medico>();
+            AccesoDatos datos = new AccesoDatos();
+            try
+            {
+                datos.setearConsulta(@"
+                    SELECT IdMedico, Nombre, Apellido
+                    FROM Medico
+                    WHERE Eliminado = 0 AND IdUsuario IS NULL
+                    ORDER BY Apellido, Nombre");
+                datos.ejecutarConsulta();
+                while (datos.Lector.Read())
+                {
+                    lista.Add(new Medico
+                    {
+                        id = Convert.ToInt32(datos.Lector["IdMedico"]),
+                        Nombre = Convert.ToString(datos.Lector["Nombre"]),
+                        Apellido = Convert.ToString(datos.Lector["Apellido"])
+                    });
+                }
+                return lista;
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
         private List<Medico> listar(bool? eliminado)
         {
             List<Medico> lista = new List<Medico>();

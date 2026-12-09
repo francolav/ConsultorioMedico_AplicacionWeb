@@ -227,7 +227,7 @@ namespace Web_ConsultorioMedico
                 List<TimeSpan> horariosOcupados = todosLosTurnos
                     .Where(t => t.IdMedico == idMedico
                              && t.Fecha.Date == fechaSeleccionada.Date
-                             && t.Estado == 1) // solo los activos bloquean
+                             && (t.Estado == Turno.EstadoConfirmado || t.Estado == Turno.EstadoReprogramado))
                     .Select(t => t.Hora)
                     .ToList();
 
@@ -291,7 +291,7 @@ namespace Web_ConsultorioMedico
                 nuevo.IdEspecialidad = int.Parse(DdlEspecialidad.SelectedValue);
                 nuevo.Fecha = fecha;
                 nuevo.Hora = hora; 
-                nuevo.Estado = 1; 
+                nuevo.Estado = Turno.EstadoConfirmado;
 
                 turnoNegocio.agregar(nuevo);
 
